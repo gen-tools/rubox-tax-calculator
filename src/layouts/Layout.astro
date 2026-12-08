@@ -1,7 +1,7 @@
 ---
 import Analytics from '@vercel/analytics/astro';
 import { SITE, SITE_NAME, LANGUAGES } from '../data/site.js';
-const { title, description, path = '/', schema = [], noindex = false, progress = false, lang = 'en', ogLocale = 'en_US', alternates = null } = Astro.props;
+const { title, description, path = '/', schema = [], noindex = true, progress = false, lang = 'en', ogLocale = 'en_US', alternates = null } = Astro.props;
 const site = SITE, name = SITE_NAME, url = site + path;
 const currentLang = LANGUAGES.find((l) => l.code === lang) || LANGUAGES[0];
 const taxToolPaths = ['/robux-after-tax', '/robux-before-tax', '/gamepass-tax-calculator', '/developer-product-calculator', '/robux-tax-chart'];
