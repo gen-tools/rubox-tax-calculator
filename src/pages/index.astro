@@ -2,22 +2,21 @@
 import Layout from '../layouts/Layout.astro';
 import TaxCalc from '../components/TaxCalc.astro';
 import Faq from '../components/Faq.astro';
-import Banner from '../components/Banner.astro';
 import rates from '../data/rates.json';
 import { home as homeFaq } from '../data/faqs.js';
-const start = Math.max(1, parseInt(Astro.url.searchParams.get('r') || '1000') || 1000);
-const mode = Astro.url.searchParams.get('m') === 'after' ? 'after' : 'before';
+import { SITE, HOME_ALTERNATES } from '../data/site.js';
+const start = 1000;
+const mode = 'before';
 const fee = rates.marketplaceFee, pct = Math.round(fee * 100), keep = (n) => Math.floor(n * (1 - fee) + 1e-9);
 const need = (k) => { let n = Math.max(0, Math.floor(k / (1 - fee)) - 2); while (keep(n) < k) n++; return n; };
 const faq = homeFaq;
 const schema = [
- {'@context':'https://schema.org','@type':'WebApplication',name:'Robux Tax Calculator',url:'https://robux-tax-calculator.vercel.app/',applicationCategory:'UtilitiesApplication',operatingSystem:'Web',offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}},
+ {'@context':'https://schema.org','@type':'WebApplication',name:'Robux Tax Calculator',url:SITE+'/',inLanguage:'en',applicationCategory:'UtilitiesApplication',operatingSystem:'Web',offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}},
  {'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}
 ];
 ---
-<Layout title="Robux Tax Calculator | Calculate Robux After Tax" description="Calculate Robux after the 30% Roblox fee. Find out how much Robux you’ll receive or what price to set to get your target amount." schema={schema}>
+<Layout title="Robux Tax Calculator | Calculate Robux After Tax" description="Calculate Robux after the 30% Roblox fee. Find out how much Robux you’ll receive or what price to set to get your target amount." schema={schema} alternates={HOME_ALTERNATES}>
 <h1>Robux Tax Calculator</h1>
-<Banner />
 <p><strong>Quick answer:</strong> at the {pct}% fee used in this tool, a 1,000 Robux sale leaves you {keep(1000)} Robux. Enter your own price below, or enter the amount you want to keep to find the price to charge.</p>
 <TaxCalc start={start} mode={mode} />
 <p class="note"><strong>Rate update:</strong> Roblox's U.S. 18+ DevEx rate of 0.0054 took effect June 8, 2026. See the <a href="/rates">DevEx rates and changelog</a>, or compare rates in the <a href="/robux-to-usd-calculator">Robux to USD calculator</a>.</p>
@@ -54,5 +53,5 @@ const schema = [
 <p>Rounding is why the bulk tab totals each item on its own. Ten sales at 99 Robux leave {keep(99) * 10} Robux if each sale rounds down, compared with {Math.round(990 * (1 - fee))} if you did the math on the combined total. That small gap grows with volume.</p>
 <Faq items={faq} />
 <h2>Related Robux calculators</h2>
-<div class="links"><a href="/robux-tax-chart">Robux tax chart</a><a href="/rates">DevEx rates</a><a href="/robux-to-usd-calculator">Robux to USD</a><a href="/robux-to-eur-calculator">Robux to EUR</a><a href="/robux-to-gbp-calculator">Robux to GBP</a><a href="/robux-to-cad-calculator">Robux to CAD</a><a href="/robux-to-aud-calculator">Robux to AUD</a><a href="/robux-to-inr-calculator">Robux to INR</a><a href="/blog">Blog</a></div>
+<div class="links"><a href="/robux-after-tax">Robux after tax</a><a href="/robux-before-tax">Robux before tax</a><a href="/gamepass-tax-calculator">Game Pass calculator</a><a href="/developer-product-calculator">Developer Product calculator</a><a href="/robux-tax-chart">Robux tax chart</a><a href="/rates">DevEx rates</a><a href="/robux-to-usd-calculator">Robux to USD</a><a href="/robux-to-eur-calculator">Robux to EUR</a><a href="/robux-to-gbp-calculator">Robux to GBP</a><a href="/robux-to-cad-calculator">Robux to CAD</a><a href="/robux-to-aud-calculator">Robux to AUD</a><a href="/robux-to-inr-calculator">Robux to INR</a><a href="/blog">Blog</a></div>
 </Layout>

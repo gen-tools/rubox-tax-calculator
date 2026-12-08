@@ -1,0 +1,57 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TaxCalc from '../components/TaxCalc.astro';
+import Faq from '../components/Faq.astro';
+import rates from '../data/rates.json';
+import { LOCALES } from '../data/i18n.js';
+import { SITE, HOME_ALTERNATES } from '../data/site.js';
+
+export function getStaticPaths() {
+  return Object.keys(LOCALES).map((lang) => ({ params: { lang }, props: { L: LOCALES[lang] } }));
+}
+
+const { L } = Astro.props;
+const fee = rates.marketplaceFee;
+const keep = (n) => Math.floor(n * (1 - fee) + 1e-9);
+const need = (k) => { let n = Math.max(0, Math.floor(k / (1 - fee)) - 2); while (keep(n) < k) n++; return n; };
+const tpl = (s, vars) => Object.entries(vars).reduce((acc, [k, v]) => acc.replace(`{${k}}`, String(v)), s);
+
+const faqTitles = {
+  hi: 'अक्सर पूछे जाने वाले प्रश्न (FAQ)',
+  de: 'Häufig gestellte Fragen (FAQ)',
+  es: 'Preguntas frecuentes (FAQ)',
+  fr: 'Questions fréquentes (FAQ)',
+  pt: 'Perguntas frequentes (FAQ)',
+  ja: 'よくある質問（FAQ）',
+  id: 'Pertanyaan yang sering diajukan (FAQ)',
+  ko: '자주 묻는 질문 (FAQ)'
+};
+
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: L.h1, url: SITE + L.path, inLanguage: L.lang, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: L.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }
+];
+---
+<Layout title={L.title} description={L.description} path={L.path} lang={L.lang} ogLocale={L.ogLocale} alternates={HOME_ALTERNATES} schema={schema}>
+<h1>{L.h1}</h1>
+<p>{L.quickAnswer}</p>
+<TaxCalc start={1000} mode="before" t={L.calc} lang={L.lang} />
+<p class="note">{L.rateNote} <a href="/rates">{L.rateLinkText}</a>.</p>
+<h2>{L.featuresTitle}</h2>
+<ul>{L.features.map(([head, body]) => <li><strong>{head}:</strong> {body}</li>)}</ul>
+<h2>{L.howTitle}</h2>
+<p>{L.howBody} <a href="/robux-to-usd-calculator">{L.howLinkText}</a>.</p>
+<h2>{L.whatTitle}</h2>
+<p>{L.whatBody}</p>
+<h2>{L.mathTitle}</h2>
+<p>{L.mathBody}</p>
+<h2>{L.tableTitle}</h2>
+<div class="card" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th align="left">{L.tableHeaders[0]}</th><th align="left">{L.tableHeaders[1]}</th><th align="left">{L.tableHeaders[2]}</th></tr></thead><tbody>{[100, 500, 1000, 5000].map((n) => <tr><td>{n.toLocaleString('en-US')}</td><td>{keep(n).toLocaleString('en-US')}</td><td>{(n - keep(n)).toLocaleString('en-US')}</td></tr>)}</tbody></table><p class="small">{L.tableCaption}</p></div>
+<h2>{L.examplesTitle}</h2>
+<p>{L.examplesIntro}</p>
+<ul>{[100, 500, 1000].map((k) => <li>{tpl(L.examplesItemTpl, { k: k.toLocaleString('en-US'), p: need(k).toLocaleString('en-US'), actual: keep(need(k)).toLocaleString('en-US') })}</li>)}</ul>
+<Faq items={L.faq} title={faqTitles[L.lang]} />
+<h2>{L.relatedTitle}</h2>
+<div class="links">{L.relatedLinks.map(([href, label]) => <a href={href}>{label}</a>)}</div>
+</Layout>
+

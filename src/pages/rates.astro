@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Faq from '../components/Faq.astro';
 import rates from '../data/rates.json';
+import { SITE } from '../data/site.js';
 const std = rates.devexUsdPerRobux, us = rates.devexUs18PerRobux, old = rates.devexLegacyPerRobux;
 const up = Math.round((us / std - 1) * 100), d = (n) => '$' + (n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const faq = [
@@ -11,7 +12,7 @@ const faq = [
  ['Which purchases count toward the higher rate?', 'Earned Robux from developer products, passes, subscriptions and private servers bought by U.S. players who verified they are at least 18.'],
  ['Can I see how much of my balance uses each rate?', 'Roblox says you can view the split between the U.S. 18+ rate and the standard rate when you cash or pay out Earned Robux.']
 ];
-const schema = [{'@context':'https://schema.org','@type':'WebPage',name:'Roblox DevEx Rates and Changelog',url:'https://robux-tax-calculator.vercel.app/rates',dateModified:rates.verifiedAt},{'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}];
+const schema = [{'@context':'https://schema.org','@type':'WebPage',name:'Roblox DevEx Rates and Changelog',url:SITE+'/rates',dateModified:rates.verifiedAt},{'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}];
 ---
 <Layout title="Roblox DevEx Rates (2026): Current Rates and Changelog" description={`Current Roblox DevEx rates, including the U.S. 18+ rate of ${us} that took effect June 8, 2026, with a dated changelog and an eligibility summary.`} path="/rates" schema={schema}>
 <h1>Roblox DevEx Rates and Changelog</h1>

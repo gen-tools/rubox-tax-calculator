@@ -1,56 +1,67 @@
 ---
 import rates from '../data/rates.json';
-const { start = 1000, mode = 'before' } = Astro.props;
+import { EN_CALC } from '../data/i18n.js';
+const { start = 1000, mode = 'before', t = EN_CALC, lang = 'en' } = Astro.props;
 const fee = rates.marketplaceFee, keep = (p) => Math.floor(p * (1 - fee) + 1e-9);
 const need = (k) => { let n = Math.max(0, Math.floor(k / (1 - fee)) - 2); while (keep(n) < k) n++; return n; };
 const after = mode === 'after';
 const p0 = after ? need(start) : start, k0 = after ? start : keep(start);
 const nf = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+const tpl = (s, vars) => Object.entries(vars).reduce((acc, [k, v]) => acc.replace(`{${k}}`, String(v)), s);
 const b0 = need(k0), cands = [...new Set([b0, Math.ceil(b0 / 5) * 5, Math.ceil(b0 / 10) * 10, Math.ceil(b0 / 50) * 50])].sort((x, y) => x - y);
 const bulkV = [100, 250, 500], bt = bulkV.reduce((s, n) => s + n, 0), bk = bulkV.reduce((s, n) => s + keep(n), 0);
 const dp = 800, dk = keep(dp), dk0 = keep(1000), dxv = rates.devexUsdPerRobux;
 const ico = '<span class="ri"></span>';
+const copyIco = '<span class="icon-swap" aria-hidden="true"><svg class="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
 ---
-<section class="card tc" id="tax" data-fee={rates.marketplaceFee} data-devex={rates.devexUsdPerRobux} data-mode={mode}>
-<div class="mode"><button type="button" class:list={[{ on: !after }]} data-m="before">Robux before tax</button><button type="button" class:list={[{ on: after }]} data-m="after">Robux after tax</button></div>
-<label for="a" id="lab">{after ? 'Robux you want to keep' : 'Sale price in Robux'}</label>
+<section class="card tc" id="tax" data-fee={rates.marketplaceFee} data-devex={rates.devexUsdPerRobux} data-mode={mode} data-i18n={JSON.stringify(t)}>
+<div class="mode"><span class="mode-pill" aria-hidden="true"></span><button type="button" class:list={[{ on: !after }]} aria-pressed={!after ? 'true' : 'false'} data-m="before">{t.beforeBtn}</button><button type="button" class:list={[{ on: after }]} aria-pressed={after ? 'true' : 'false'} data-m="after">{t.afterBtn}</button></div>
+<label for="a" id="lab">{after ? t.afterLabel : t.beforeLabel}</label>
 <div class="rb"><Fragment set:html={ico} /><input id="a" type="number" inputmode="numeric" min="0" value={start} /></div>
-<div class="res"><Fragment set:html={ico} /><b id="rv">{after ? p0 : k0}</b><small id="rl">{after ? 'price to set' : 'you keep'}</small></div>
-<div class="out" aria-live="polite">{after ? `Set the price to ${p0} Robux to keep ${k0}` : `You keep ${k0} of ${p0} Robux`}</div>
-<div class="flow"><i style={`width:${(1 - fee) * 100}%`}></i></div><div class="small flowl">{nf(p0 - k0)} to the platform · {nf(k0)} to you</div>
-<div class="chips">{[100, 500, 1000, 5000].map((v) => <button type="button" data-v={v}>{v}</button>)}<button type="button" data-c="link">Copy link</button><button type="button" data-c="dc">Copy for Discord</button></div>
-<div class="small usd">≈ ${nf(k0 * dxv)} at the standard DevEx rate</div>
-<div class="tabs x"><button type="button" class="on" data-t="c">Cleaner prices</button><button type="button" data-t="b">Bulk list</button><button type="button" data-t="d">Sale planner</button><button type="button" data-t="s">Settings</button></div>
-<div data-p="c"><div class="sug">{cands.map((x) => <button type="button" data-s={x}>price {nf(x)} → keep {nf(keep(x))}</button>)}</div><div class="small hist"></div></div>
-<div data-p="b" hidden><label for="bl">Item prices, one per line</label><textarea id="bl" rows="4">{"100\n250\n500"}</textarea><div class="out" id="bo">{bulkV.length} items · total {nf(bt)} → you keep {nf(bk)}</div><div class="small" id="br">{bulkV.map((n) => `${nf(n)}→${nf(keep(n))}`).join('  ·  ')}</div></div>
-<div data-p="d" hidden><div class="two"><div><label for="p2">Normal price (Robux)</label><input id="p2" type="number" min="0" value="1000" /></div><div><label for="d">Discount %</label><input id="d" type="number" min="0" max="100" value="20" /></div></div><div class="out" id="do">Sale price {nf(dp)} → you keep {nf(dk)} (vs {nf(dk0)} at full price)</div><div class="small" id="dr">You need about {(dk0 / dk).toFixed(2)}× the sales at this discount to earn the same Robux.</div></div>
-<div data-p="s" hidden><label for="f">Fee % (editable in case Roblox changes it)</label><input id="f" type="number" min="0" max="99" step="0.5" value={fee * 100} /><p class="small">Default matches Roblox's documented 30% fee on passes and developer products. Other item types can differ.</p></div>
-<noscript><form method="get" action="/"><label for="nr">Amount in Robux</label><input id="nr" name="r" type="number" value={start} /><label for="nm">Mode</label><select id="nm" name="m"><option value="before">Robux before tax</option><option value="after">Robux after tax</option></select><p><button type="submit">Calculate</button></p></form></noscript>
+<div class="res-panel">
+<div class="res"><Fragment set:html={ico} /><b id="rv">{nf(after ? p0 : k0)}</b><small id="rl">{after ? t.priceToSet : t.youKeep}</small></div>
+<div class="out" aria-live="polite">{after ? tpl(t.setTpl, { p: nf(p0), k: nf(k0) }) : tpl(t.keepTpl, { p: nf(p0), k: nf(k0) })}</div>
+<div class="flow"><i style={`width:${(1 - fee) * 100}%`}></i></div><div class="small flowl">{tpl(t.splitTpl, { fee: nf(p0 - k0), k: nf(k0) })}</div>
+<div class="small usd">{tpl(t.devexTpl, { usd: nf(k0 * dxv) })}</div>
+</div>
+<div class="chips">{[100, 500, 1000, 5000].map((v) => <button type="button" class:list={[{ 'active-chip': start === v }]} data-v={v}>{v.toLocaleString('en-US')}</button>)}<button type="button" data-c="link"><Fragment set:html={copyIco} /><span class="clbl">{t.copyLink}</span></button><button type="button" data-c="dc"><Fragment set:html={copyIco} /><span class="clbl">{t.copyDiscord}</span></button></div>
+<div class="tabs x"><span class="tab-ind" aria-hidden="true"></span><button type="button" class="on" data-t="c">{t.tabClean}</button><button type="button" data-t="b">{t.tabBulk}</button><button type="button" data-t="d">{t.tabSale}</button><button type="button" data-t="s">{t.tabSettings}</button></div>
+<div data-p="c"><div class="sug">{cands.map((x) => <button type="button" data-s={x}>{t.sugPrice} {nf(x)} → {t.sugKeep} {nf(keep(x))}</button>)}</div><div class="small hist"></div></div>
+<div data-p="b" hidden><label for="bl">{t.bulkLabel}</label><textarea id="bl" rows="4">{"100\n250\n500"}</textarea><div class="out" id="bo">{tpl(t.bulkTpl, { n: bulkV.length, t: nf(bt), k: nf(bk) })}</div><div class="small" id="br">{bulkV.map((n) => `${nf(n)}→${nf(keep(n))}`).join('  ·  ')}</div></div>
+<div data-p="d" hidden><div class="two"><div><label for="p2">{t.saleNormal}</label><input id="p2" type="number" min="0" value="1000" /></div><div><label for="d">{t.saleDiscount}</label><input id="d" type="number" min="0" max="100" value="20" /></div></div><div class="out" id="do">{tpl(t.saleTpl, { dp: nf(dp), k: nf(dk), k0: nf(dk0) })}</div><div class="small" id="dr">{tpl(t.saleBreakTpl, { x: (dk0 / dk).toFixed(2) })}</div></div>
+<div data-p="s" hidden><label for="f">{t.feeLabel}</label><input id="f" type="number" min="0" max="99" step="0.5" value={fee * 100} /><p class="small">{t.feeHelp}</p></div>
+<noscript><form method="get" action={lang === 'en' ? '/' : `/${lang}`}><label for="nr">{t.beforeLabel}</label><input id="nr" name="r" type="number" value={start} /><label for="nm">{t.tabSettings}</label><select id="nm" name="m"><option value="before">{t.beforeBtn}</option><option value="after">{t.afterBtn}</option></select><p><button type="submit">{t.calculateBtn}</button></p></form></noscript>
 </section>
 <script is:inline>
 (()=>{const el=document.getElementById('tax');if(!el)return;
-const q=s=>el.querySelector(s),dx=+el.dataset.devex;let fee=+el.dataset.fee,mode=el.dataset.mode;
+const q=s=>el.querySelector(s),dx=+el.dataset.devex,L=JSON.parse(el.dataset.i18n||'{}');let fee=+el.dataset.fee,mode=el.dataset.mode;
+const sp=new URLSearchParams(location.search);if(sp.get('m')==='after')mode='after';if(+sp.get('r')>0)q('#a').value=Math.max(1,parseInt(sp.get('r'),10)||1000);
 const f=n=>isFinite(n)?n.toLocaleString(undefined,{maximumFractionDigits:2}):'–';
+const tpl=(s,v)=>Object.keys(v).reduce((a,k)=>a.replace('{'+k+'}',v[k]),s||'');
 const keep=p=>Math.floor(p*(1-fee)+1e-9),need=k=>{let n=Math.max(0,Math.floor(k/(1-fee))-2);while(keep(n)<k)n++;return n};
 const calc=()=>{const v=+q('#a').value||0;return mode==='after'?[v?need(v):0,v]:[v,keep(v)]};
-const render=()=>{const[p,k]=calc(),a=mode==='after';{const rv=q('#rv'),nv=f(a?p:k);if(rv.textContent!==nv){rv.textContent=nv;rv.classList.remove('pulse');void rv.offsetWidth;rv.classList.add('pulse')}}q('#rl').textContent=a?'price to set':'you keep';
-q('.out').textContent=a?`Set the price to ${f(p)} Robux to keep ${f(k)}`:`You keep ${f(k)} of ${f(p)} Robux`;
-q('.flow i').style.width=(p?k/p*100:0)+'%';q('.flowl').textContent=`${f(p-k)} to the platform · ${f(k)} to you`;q('.usd').textContent=`≈ $${f(k*dx)} at the standard DevEx rate`;
+const render=()=>{const[p,k]=calc(),a=mode==='after',raw=+q('#a').value||0;{const rv=q('#rv'),nv=f(a?p:k);if(rv.textContent!==nv){rv.textContent=nv;rv.classList.remove('pulse');void rv.offsetWidth;rv.classList.add('pulse')}}q('#rl').textContent=a?L.priceToSet:L.youKeep;
+el.querySelectorAll('.chips [data-v]').forEach(c=>c.classList.toggle('active-chip',+c.dataset.v===raw));
+q('.out').textContent=a?tpl(L.setTpl,{p:f(p),k:f(k)}):tpl(L.keepTpl,{p:f(p),k:f(k)});
+q('.flow i').style.width=(p?k/p*100:0)+'%';q('.flowl').textContent=tpl(L.splitTpl,{fee:f(p-k),k:f(k)});q('.usd').textContent=tpl(L.devexTpl,{usd:f(k*dx)});
 const b=need(k),c=[...new Set([b,Math.ceil(b/5)*5,Math.ceil(b/10)*10,Math.ceil(b/50)*50])].sort((x,y)=>x-y);
-q('.sug').innerHTML=c.map(x=>`<button type="button" data-s="${x}">price ${f(x)} → keep ${f(keep(x))}</button>`).join('')};
-const setMode=m=>{mode=m;el.dataset.mode=m;el.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));q('#lab').textContent=m==='after'?'Robux you want to keep':'Sale price in Robux';render()};
-const bulk=()=>{const v=q('#bl').value.split(/[\s,]+/).map(Number).filter(n=>n>0),t=v.reduce((s,n)=>s+n,0),k=v.reduce((s,n)=>s+keep(n),0);q('#bo').textContent=`${v.length} items · total ${f(t)} → you keep ${f(k)}`;q('#br').textContent=v.map(n=>`${f(n)}→${f(keep(n))}`).join('  ·  ')};
-const disc=()=>{const p=+q('#p2').value||0,d=Math.min(100,Math.max(0,+q('#d').value||0)),dp=Math.round(p*(1-d/100)),k=keep(dp),k0=keep(p);q('#do').textContent=`Sale price ${f(dp)} → you keep ${f(k)} (vs ${f(k0)} at full price)`;q('#dr').textContent=k>0&&k0>0?`You need about ${(k0/k).toFixed(2)}× the sales at this discount to earn the same Robux.`:''};
+q('.sug').innerHTML=c.map(x=>`<button type="button" data-s="${x}">${L.sugPrice} ${f(x)} → ${L.sugKeep} ${f(keep(x))}</button>`).join('')};
+const movePill=()=>{const wrap=q('.mode'),pill=q('.mode-pill'),on=wrap&&wrap.querySelector('.on');if(!wrap||!pill||!on)return;pill.style.width=on.offsetWidth+'px';pill.style.transform=`translateX(${on.offsetLeft-4}px)`;wrap.dataset.ready='1'};
+const moveTab=()=>{const wrap=q('.tabs'),ind=q('.tab-ind'),on=wrap&&wrap.querySelector('.on');if(!wrap||!ind||!on)return;ind.style.width=on.offsetWidth+'px';ind.style.transform=`translateX(${on.offsetLeft}px)`;wrap.dataset.ready='1'};
+const setMode=m=>{mode=m;el.dataset.mode=m;el.querySelectorAll('[data-m]').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});q('#lab').textContent=m==='after'?L.afterLabel:L.beforeLabel;movePill();render()};
+const bulk=()=>{const v=q('#bl').value.split(/[\s,]+/).map(Number).filter(n=>n>0),t=v.reduce((s,n)=>s+n,0),k=v.reduce((s,n)=>s+keep(n),0);q('#bo').textContent=tpl(L.bulkTpl,{n:v.length,t:f(t),k:f(k)});q('#br').textContent=v.map(n=>`${f(n)}→${f(keep(n))}`).join('  ·  ')};
+const disc=()=>{const p=+q('#p2').value||0,d=Math.min(100,Math.max(0,+q('#d').value||0)),dp=Math.round(p*(1-d/100)),k=keep(dp),k0=keep(p);q('#do').textContent=tpl(L.saleTpl,{dp:f(dp),k:f(k),k0:f(k0)});q('#dr').textContent=k>0&&k0>0?tpl(L.saleBreakTpl,{x:(k0/k).toFixed(2)}):''};
 const H=()=>{try{return JSON.parse(localStorage.getItem('rbxh')||'[]')}catch{return[]}};
-const show=()=>{const h=H();q('.hist').innerHTML=h.length?'Recent: '+h.map(x=>`<button type="button" data-v="${x}" class="mini">${f(x)}</button>`).join(' '):''};
+const show=()=>{const h=H();q('.hist').innerHTML=h.length?(L.recent||'Recent:')+' '+h.map(x=>`<button type="button" data-v="${x}" class="mini">${f(x)}</button>`).join(' '):''};
 const save=()=>{const v=+q('#a').value;if(!v)return;try{localStorage.setItem('rbxh',JSON.stringify([v,...H().filter(x=>x!==v)].slice(0,5)))}catch{}show()};
 q('#a').oninput=render;q('#a').onchange=save;q('#bl').oninput=bulk;q('#p2').oninput=disc;q('#d').oninput=disc;
 q('#f').oninput=e=>{fee=Math.min(.99,Math.max(0,(+e.target.value||0)/100));render();bulk();disc()};
-el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{el.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));el.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==b.dataset.t)});
+el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{el.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));el.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==b.dataset.t);moveTab()});
 el.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const s=t.dataset;
 if(s.m)setMode(s.m);
 if(s.s){setMode('before');q('#a').value=s.s;render();save()}
 if(s.v){q('#a').value=s.v;render()}
-if(s.c){const[p,k]=calc(),u=location.origin+location.pathname+'?r='+(+q('#a').value||0)+'&m='+mode,d=`**Robux tax**: ${f(p)} Robux sale → keep ${f(k)} (${+(fee*100).toFixed(1)}% fee)`;try{navigator.clipboard.writeText(s.c==='link'?u:d)}catch{}t.textContent='Copied'}});
-render();bulk();disc();show()})();
+if(s.c){const[p,k]=calc(),u=location.origin+location.pathname+'?r='+(+q('#a').value||0)+'&m='+mode,d=`**Robux tax**: ${f(p)} → ${f(k)} (${+(fee*100).toFixed(1)}%)`;try{navigator.clipboard.writeText(s.c==='link'?u:d)}catch{}const lbl=t.querySelector('.clbl')||t;lbl.dataset.orig=lbl.dataset.orig||lbl.textContent;clearTimeout(t._ct);lbl.textContent=L.copied||'Copied';t.setAttribute('data-copied','');t.classList.add('copied');t._ct=setTimeout(()=>{lbl.textContent=lbl.dataset.orig;t.removeAttribute('data-copied');t.classList.remove('copied')},1600)}});
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>{movePill();moveTab()});ro.observe(el)}
+setMode(mode);bulk();disc();show()})();
 </script>

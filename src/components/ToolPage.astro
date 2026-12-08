@@ -1,0 +1,94 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TaxCalc from './TaxCalc.astro';
+import Faq from './Faq.astro';
+import rates from '../data/rates.json';
+import { SITE } from '../data/site.js';
+
+const { page } = Astro.props;
+const fee = rates.marketplaceFee;
+const keep = (p) => Math.floor(p * (1 - fee) + 1e-9);
+const need = (k) => { let n = Math.max(0, Math.floor(k / (1 - fee)) - 2); while (keep(n) < k) n++; return n; };
+const nf = (n) => n.toLocaleString('en-US');
+
+const related = [
+  ['/', 'Robux Tax Calculator'],
+  ['/robux-after-tax', 'Robux After Tax'],
+  ['/robux-before-tax', 'Robux Before Tax'],
+  ['/gamepass-tax-calculator', 'Game Pass Calculator'],
+  ['/developer-product-calculator', 'Developer Product Calculator'],
+  ['/robux-tax-chart', 'Robux Tax Chart'],
+  ['/robux-to-usd-calculator', 'Robux to USD (DevEx)']
+].filter(([href]) => href !== page.path);
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: page.h1,
+    url: SITE + page.path,
+    inLanguage: 'en',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: page.faq.map(([q, a]) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a }
+    }))
+  }
+];
+---
+<Layout title={page.title} description={page.description} path={page.path} schema={schema}>
+<h1>{page.h1}</h1>
+<p><strong>Quick answer:</strong> {page.quickAnswer}</p>
+<TaxCalc start={page.start} mode={page.mode} />
+{page.sections.map((sec) => (
+  <Fragment>
+    <h2>{sec.h2}</h2>
+    {sec.p && sec.p.map((para) => <p>{para}</p>)}
+    {sec.ul && <ul>{sec.ul.map((item) => <li>{item}</li>)}</ul>}
+    {sec.ol && <ol>{sec.ol.map((item) => <li>{item}</li>)}</ol>}
+    {sec.subs && sec.subs.map((sub) => (
+      <Fragment>
+        <h3>{sub.h3}</h3>
+        {sub.p && sub.p.map((para) => <p>{para}</p>)}
+        {sub.ul && <ul>{sub.ul.map((item) => <li>{item}</li>)}</ul>}
+      </Fragment>
+    ))}
+  </Fragment>
+))}
+<h2>{page.tableTitle}</h2>
+<div class="card" style="overflow-x:auto">
+  <table style="width:100%;border-collapse:collapse">
+    <thead>
+      <tr>
+        <th align="left">{page.tableMode === 'need' ? 'You want to keep' : 'Sale price'}</th>
+        <th align="left">{page.tableMode === 'need' ? 'Price to set' : 'You keep'}</th>
+        <th align="left">{page.tableMode === 'need' ? 'Actual payout' : 'Platform fee'}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {page.tableRows.map((v) => {
+        const col2 = page.tableMode === 'need' ? need(v) : keep(v);
+        const col3 = page.tableMode === 'need' ? keep(col2) : v - col2;
+        return (
+          <tr>
+            <td>{nf(v)}</td>
+            <td>{nf(col2)}</td>
+            <td>{nf(col3)}</td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+  <p class="small">Calculated at Roblox's standard {Math.round(fee * 100)}% fee for passes and developer products.</p>
+</div>
+<Faq items={page.faq} />
+<h2>Related Robux calculators</h2>
+<div class="links">{related.map(([href, label]) => <a href={href}>{label}</a>)}</div>
+</Layout>

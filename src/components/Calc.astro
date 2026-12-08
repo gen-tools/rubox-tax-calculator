@@ -8,8 +8,9 @@ const ready = !usd || fx;
 const net0 = Math.floor(start * (1 - rates.marketplaceFee));
 const b0 = usd ? (ready ? (start * rate).toFixed(2) : '') : net0;
 const out0 = !usd ? `You keep ${net0} of ${start} Robux` : ready ? `${start} Robux ≈ ${sym}${(start * rate).toFixed(2)}` : 'Enter an exchange rate below';
+const copyIco = '<span class="icon-swap" aria-hidden="true"><svg class="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
 ---
-<form class="calc card" data-mode={mode} data-fee={rates.marketplaceFee} data-devex={rates.devexUsdPerRobux} data-sym={sym} onsubmit="return false">
+<form class="calc card" data-mode={mode} data-fee={rates.marketplaceFee} data-devex={rates.devexUsdPerRobux} data-sym={sym} data-cur={cur} onsubmit="return false">
   {usd && (<>
     <label for="rate">DevEx rate</label>
     <select id="rate" name="rate"><option value={rates.devexUsdPerRobux} selected>Standard ({rates.devexUsdPerRobux})</option><option value={rates.devexUs18PerRobux}>U.S. 18+, since June 8, 2026 ({rates.devexUs18PerRobux})</option><option value={rates.devexLegacyPerRobux}>Legacy, before Sept 5, 2025 ({rates.devexLegacyPerRobux})</option></select>
@@ -23,20 +24,24 @@ const out0 = !usd ? `You keep ${net0} of ${start} Robux` : ready ? `${start} Rob
     <input id="x" name="x" type="number" step="any" min="0" value={fx ?? ''} />
   </>)}
   <div class="out" aria-live="polite">{out0}</div>
-  <div class="chips">{[100, 500, 1000, 5000].map((v) => <button type="button" data-v={v}>{v}</button>)}<button type="button" class="share">Copy link</button></div>
+  <div class="chips">{[100, 500, 1000, 5000].map((v) => <button type="button" class:list={[{ 'active-chip': start === v }]} data-v={v}>{v.toLocaleString('en-US')}</button>)}<button type="button" class="share"><Fragment set:html={copyIco} /><span class="clbl">Copy link</span></button></div>
   {!usd && <p class="small">Type either box: set the price to see what you keep, or the amount you want to keep to see the price needed.</p>}
 </form>
 <script is:inline>
 document.querySelectorAll('.calc').forEach(el=>{
-  const m=el.dataset.mode,fee=+el.dataset.fee,dx=+el.dataset.devex,sym=el.dataset.sym;
+  const m=el.dataset.mode,fee=+el.dataset.fee,dx=+el.dataset.devex,sym=el.dataset.sym,cur=el.dataset.cur;
   const a=el.a,b=el.b,x=el.x,out=el.querySelector('.out');
+  const sp=new URLSearchParams(location.search);if(+sp.get('r')>0)a.value=Math.max(1,parseInt(sp.get('r'),10)||1000);
   const f=n=>isFinite(n)?n.toLocaleString(undefined,{maximumFractionDigits:2}):'–';
   const fx=()=>x?(+x.value||0):1, r=()=>(el.rate?+el.rate.value:dx)*fx();
-  const say=()=>{const v=+a.value;out.textContent=m==='tax'?`You keep ${f(Math.floor(v*(1-fee)))} of ${f(v)} Robux`:(r()?`${f(v)} Robux ≈ ${sym}${f(v*r())}`:'Enter an exchange rate below')};
+  const chips=()=>el.querySelectorAll('[data-v]').forEach(c=>c.classList.toggle('active-chip',+c.dataset.v===(+a.value||0)));
+  const say=()=>{const v=+a.value,nt=m==='tax'?`You keep ${f(Math.floor(v*(1-fee)))} of ${f(v)} Robux`:(r()?`${f(v)} Robux ≈ ${sym}${f(v*r())}`:'Enter an exchange rate below');if(out.textContent!==nt){out.textContent=nt;out.classList.remove('pulse');void out.offsetWidth;out.classList.add('pulse')}chips()};
   const fwd=()=>{const v=+a.value;b.value=m==='tax'?Math.floor(v*(1-fee)):(r()?(v*r()).toFixed(2):'');say()};
   const rev=()=>{const v=+b.value;if(m==='tax')a.value=Math.ceil(v/(1-fee));else if(r())a.value=Math.round(v/r());say()};
+  if(+sp.get('r')>0)fwd();
+  if(x&&!x.value&&cur&&cur!=='USD'){fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols='+cur).then(r=>r.json()).then(d=>{if(d&&d.rates&&d.rates[cur]){x.value=d.rates[cur];fwd()}}).catch(()=>{})}
   a.addEventListener('input',fwd);b.addEventListener('input',rev);x&&x.addEventListener('input',fwd);el.rate&&el.rate.addEventListener('input',fwd);
   el.querySelectorAll('[data-v]').forEach(c=>c.onclick=()=>{a.value=c.dataset.v;fwd()});
-  el.querySelector('.share').onclick=e=>{const u=location.origin+location.pathname+'?r='+(+a.value||0);navigator.clipboard&&navigator.clipboard.writeText(u);e.target.textContent='Copied'};
+  el.querySelector('.share').onclick=e=>{const t=e.currentTarget,lbl=t.querySelector('.clbl')||t,u=location.origin+location.pathname+'?r='+(+a.value||0);navigator.clipboard&&navigator.clipboard.writeText(u);lbl.dataset.orig=lbl.dataset.orig||lbl.textContent;clearTimeout(t._ct);lbl.textContent='Copied';t.setAttribute('data-copied','');t.classList.add('copied');t._ct=setTimeout(()=>{lbl.textContent=lbl.dataset.orig;t.removeAttribute('data-copied');t.classList.remove('copied')},1600)};
 });
 </script>

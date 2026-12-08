@@ -1,0 +1,30 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE } from '../data/site.js';
+const schema = [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Terms and Conditions', url: SITE + '/terms-and-conditions', dateModified: '2026-12-09' }];
+---
+<Layout title="Terms & Conditions | Robux Tax Calculator" description="Terms of use, calculation disclaimers, and non-affiliation notice for Robux Tax Calculator." path="/terms-and-conditions" schema={schema}>
+<h1>Terms &amp; Conditions</h1>
+<p class="small">Effective date: December 9, 2026</p>
+<p>By accessing or using Robux Tax Calculator (<a href="/">robuxtaxcalculator.online</a>), you agree to the following terms and disclaimers.</p>
+
+<h2>1. Independent tool (not affiliated with Roblox)</h2>
+<p>Robux Tax Calculator is an independent informational utility. It is not affiliated with, endorsed by, sponsored by, or officially connected to Roblox Corporation. All Roblox trademarks, including Robux and DevEx, belong to their respective owners.</p>
+
+<h2>2. Informational estimates only</h2>
+<p>All outputs from our <a href="/">Robux Tax Calculator</a>, <a href="/gamepass-tax-calculator">Game Pass Calculator</a>, <a href="/developer-product-calculator">Developer Product Calculator</a>, and <a href="/robux-to-usd-calculator">DevEx currency converters</a> are estimates based on publicly documented marketplace fees and exchange rates. Roblox may update marketplace fees, rounding rules, DevEx eligibility, or payout rates at any time.</p>
+<p>Nothing on this site constitutes financial, accounting, or tax advice. Always verify current payout terms in the official <a href="https://create.roblox.com/docs/production/monetization/developer-exchange" rel="noopener" target="_blank">Roblox Developer Exchange documentation</a> before making business decisions.</p>
+
+<h2>3. Acceptable use</h2>
+<p>You may use the calculators and guides for personal or commercial planning. You agree not to scrape, overload, or attempt to disrupt the website infrastructure.</p>
+
+<h2>4. Limitation of liability</h2>
+<p>This website is provided "as is" without warranties of any kind. We are not liable for any pricing discrepancies, rounding differences, or payout decisions made based on estimates shown on this site.</p>
+
+<h2>5. Changes &amp; contact</h2>
+<p>We may update these Terms &amp; Conditions as the site evolves. For questions or rate corrections, reach out via our <a href="/contact">Contact page</a>.</p>
+
+<h2>Helpful links</h2>
+<div class="links"><a href="/">Robux Tax Calculator</a><a href="/privacy-policy">Privacy Policy</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/rates">DevEx Rates</a></div>
+</Layout>
+

@@ -1,86 +1,264 @@
 ---
 import Analytics from '@vercel/analytics/astro';
-const { title, description, path = '/', schema = [], noindex = false } = Astro.props;
-const site = 'https://robux-tax-calculator.vercel.app', name = 'Robux Tax Calculator', url = site + path;
+import { SITE, SITE_NAME, LANGUAGES } from '../data/site.js';
+const { title, description, path = '/', schema = [], noindex = false, progress = false, lang = 'en', ogLocale = 'en_US', alternates = null } = Astro.props;
+const site = SITE, name = SITE_NAME, url = site + path;
+const currentLang = LANGUAGES.find((l) => l.code === lang) || LANGUAGES[0];
+const taxToolPaths = ['/robux-after-tax', '/robux-before-tax', '/gamepass-tax-calculator', '/developer-product-calculator', '/robux-tax-chart'];
+const isTaxTool = path === '/' || taxToolPaths.includes(path);
 const segs = path.split('/').filter(Boolean);
 const trail = [['Home', '/']];
 if (segs[0] === 'blog' && segs.length > 1) trail.push(['Blog', '/blog']);
 if (segs.length) trail.push([title.split(/[|:(]/)[0].trim(), path]);
 const base = [
  { '@context': 'https://schema.org', '@graph': [
-  { '@type': 'WebSite', '@id': site + '/#website', url: site + '/', name, inLanguage: 'en', publisher: { '@id': site + '/#org' } },
+  { '@type': 'WebSite', '@id': site + '/#website', url: site + '/', name, inLanguage: lang, publisher: { '@id': site + '/#org' } },
   { '@type': 'Organization', '@id': site + '/#org', name, url: site + '/', logo: { '@type': 'ImageObject', url: site + '/logo-blue.png' } } ] },
  ...(segs.length ? [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map(([n, p], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: site + p })) }] : [])
 ];
+const hreflangs = alternates || [{ lang: 'en', href: url }, { lang: 'x-default', href: url }];
 ---
 <!doctype html>
-<html lang="en"><head>
+<html lang={lang}><head>
 <meta charset="utf-8"><script is:inline>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content={description}>
 <meta name="google-site-verification" content="iYhD3GQqnatWWaAejnJSUeiLbpnq0YaYmKEM0v3DbxI" />
 <meta name="msvalidate.01" content="3DEC96E4CD2616202FF9B3B221DA0644" />
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#0a7ee6">
-<link rel="canonical" href={url}><link rel="alternate" hreflang="en" href={url}><link rel="alternate" hreflang="x-default" href={url}><meta name="robots" content={noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large'}>
-<meta property="og:title" content={title}><meta property="og:description" content={description}><meta property="og:type" content="website"><meta property="og:url" content={url}><meta property="og:site_name" content={name}><meta property="og:locale" content="en_US"><meta property="og:image" content={site + '/og-image.png'}><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Robux Tax Calculator"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content={title}><meta name="twitter:description" content={description}><meta name="twitter:image" content={site + '/og-image.png'}>
+<link rel="canonical" href={url}>{hreflangs.map((h) => <link rel="alternate" hreflang={h.lang} href={h.href}>)}<meta name="robots" content={noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large'}>
+<meta property="og:title" content={title}><meta property="og:description" content={description}><meta property="og:type" content="website"><meta property="og:url" content={url}><meta property="og:site_name" content={name}><meta property="og:locale" content={ogLocale}>{alternates && LANGUAGES.filter((l) => l.code !== lang).map((l) => <meta property="og:locale:alternate" content={l.og}>)}<meta property="og:image" content={site + '/og-image.png'}><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content={title}><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content={title}><meta name="twitter:description" content={description}><meta name="twitter:image" content={site + '/og-image.png'}>
 {[...base, ...schema].map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
 <style is:global>
-:root{--pg:#f3f6fa;--card:#fff;--in:#f8fafc;--fg:#17202b;--mut:#5b6877;--bd:#dfe5ec;--ac:#0a7ee6;--lk:#0a66c2;--ok:#1a9a55;--bad:#e5484d}
+:root{
+  --pg:#f3f6fa;--card:#fff;--in:#f8fafc;--fg:#17202b;--mut:#5b6877;--bd:#dfe5ec;--ac:#0a7ee6;--lk:#0a66c2;--ok:#1a9a55;--bad:#e5484d;
+  --ease-out:cubic-bezier(0.23,1,0.32,1);
+  --ease-enter:cubic-bezier(0.22,1,0.36,1);
+  --ease-move:cubic-bezier(0.65,0,0.35,1);
+  --spring-snappy:linear(0,0.063,0.202,0.358,0.521,0.665,0.783,0.873,0.937,0.978,1.005,1.02,1.026,1.026,1.024,1.02,1.015,1.011,1.008,1.005,1.003,1.001,1,1,1);
+  --spring-snappy-dur:420ms;
+  --dur-press:120ms;
+  --dur-fast:150ms;
+  --dur-base:220ms;
+  --dur-reveal:420ms;
+  interpolate-size:allow-keywords;
+}
 :root[data-theme=dark]{--pg:#0e141b;--card:#161f2b;--in:#0e141b;--fg:#e7edf4;--mut:#93a1b1;--bd:#263241;--ac:#3b9cff;--lk:#6ab8ff}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--pg:#0e141b;--card:#161f2b;--in:#0e141b;--fg:#e7edf4;--mut:#93a1b1;--bd:#263241;--ac:#3b9cff;--lk:#6ab8ff}}
-*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--pg);color:var(--fg)}
-a{color:var(--lk)}
 
-.logo{display:inline-block;width:28px;height:28px;background:var(--ac);-webkit-mask:url(/logo.png) center/contain no-repeat;mask:url(/logo.png) center/contain no-repeat}
-main{max-width:760px;margin:auto;padding:8px 16px 48px}h1{font-size:clamp(1.7rem,4.5vw,2.2rem);line-height:1.2;margin:24px 0 12px}h2{margin:2rem 0 .5rem;font-size:1.35rem}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:20px;margin:16px 0}.tc{padding:24px}
-table{width:100%;border-collapse:collapse}th,td{padding:9px 10px;border-bottom:1px solid var(--bd);text-align:left}
-.calc label,.tc label{display:block;font-weight:600;margin:10px 0 4px;font-size:.92rem}
-.calc input,.tc input,.tc textarea{width:100%;font:inherit;font-size:1.25rem;padding:11px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--in);color:var(--fg)}
-input:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:1px}
-.mode{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}.mode button{flex:1;min-width:150px;padding:11px 16px;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
-.mode button.on{background:var(--ac);border-color:var(--ac);color:#fff}
-.rb{display:flex;align-items:center;gap:10px;border:1px solid var(--bd);border-radius:8px;padding:0 14px;background:var(--in)}.rb:focus-within{outline:2px solid var(--ac)}
-.tc .rb input{border:0;background:transparent;font-size:1.9rem;font-weight:700;padding:12px 0}.tc .rb input:focus{outline:none}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--pg);color:var(--fg);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
+a{color:var(--lk);text-underline-offset:3px;transition:color var(--dur-fast) var(--ease-out)}
+
+.logo{display:inline-block;width:28px;height:28px;background:var(--ac);-webkit-mask:url(/logo.png) center/contain no-repeat;mask:url(/logo.png) center/contain no-repeat;transition:transform var(--dur-base) var(--ease-out)}
+main{max-width:760px;margin:auto;padding:12px 18px 56px}
+h1{font-size:clamp(1.75rem,4.5vw,2.3rem);line-height:1.18;letter-spacing:-.02em;font-weight:800;margin:28px 0 12px;text-wrap:balance}
+h2{margin:2.25rem 0 .6rem;font-size:1.35rem;line-height:1.25;letter-spacing:-.015em;font-weight:700;text-wrap:balance}
+h3{font-size:1.06rem;line-height:1.35;font-weight:700;margin:1.35rem 0 .3rem;text-wrap:balance}
+p{text-wrap:pretty;margin:0 0 1rem}
+
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:22px;margin:18px 0;box-shadow:0 1px 2px color-mix(in srgb,var(--fg) 4%,transparent),0 6px 20px color-mix(in srgb,var(--fg) 3%,transparent)}
+.tc{padding:26px}
+@media(max-width:520px){.tc{padding:18px}}
+
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;border-bottom:1px solid var(--bd);text-align:left;font-variant-numeric:tabular-nums}
+th{font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:700}
+tbody tr{transition:background-color var(--dur-fast) var(--ease-out)}
+tbody tr:last-child td{border-bottom:0}
+@media(hover:hover) and (pointer:fine){tbody tr:hover{background:color-mix(in srgb,var(--ac) 4%,transparent)}}
+
+.calc label,.tc label{display:block;font-weight:600;margin:12px 0 6px;font-size:.92rem;color:var(--fg)}
+.calc input,.tc input,.tc textarea,select{width:100%;font:inherit;font-size:1.15rem;padding:11px 13px;border:1.5px solid var(--bd);border-radius:9px;background:var(--in);color:var(--fg);font-variant-numeric:tabular-nums}
+select{font-size:1rem;padding:10px 12px;cursor:pointer}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+
+.mode{position:relative;display:flex;gap:4px;padding:4px;background:var(--in);border:1px solid var(--bd);border-radius:11px;margin-bottom:20px;flex-wrap:wrap}
+.mode-pill{position:absolute;top:4px;left:4px;height:calc(100% - 8px);border-radius:8px;background:var(--ac);box-shadow:0 2px 8px color-mix(in srgb,var(--ac) 28%,transparent);transition:transform var(--spring-snappy-dur) var(--spring-snappy),width var(--spring-snappy-dur) var(--spring-snappy);pointer-events:none;z-index:0}
+.mode button{position:relative;z-index:1;flex:1;min-width:140px;padding:10px 14px;border:1px solid transparent;background:transparent;color:var(--mut);border-radius:8px;font:inherit;font-size:.94rem;font-weight:600;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mode button.on{color:#fff}
+.mode:not([data-ready]) button.on{background:var(--ac);border-color:var(--ac);box-shadow:0 2px 8px color-mix(in srgb,var(--ac) 28%,transparent)}
+
+.rb{display:flex;align-items:center;gap:12px;border:1.5px solid var(--bd);border-radius:10px;padding:0 14px;background:var(--in)}
+.rb:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent)}
+.tc .rb input{border:0;background:transparent;font-size:clamp(1.6rem,4vw,2rem);font-weight:700;padding:13px 0;box-shadow:none}
+.tc .rb input:focus-visible{outline:none;box-shadow:none}
 .ri{display:inline-block;width:26px;height:26px;flex:none;background:var(--ac);-webkit-mask:url(/logo.png) center/contain no-repeat;mask:url(/logo.png) center/contain no-repeat}
-.res{display:flex;align-items:center;justify-content:center;gap:10px;font-size:2.2rem;font-weight:800;margin:20px 0 2px}.res .ri{width:34px;height:34px}.res small{font-size:1rem;color:var(--mut);font-weight:600}
-.out{font-weight:600;margin:14px 0 6px;text-align:center}.small{color:var(--mut);font-size:.88rem}
-.flow{height:8px;border-radius:99px;background:color-mix(in srgb,var(--bad) 35%,transparent);overflow:hidden;margin:12px 0 4px}.flow i{display:block;height:100%;background:var(--ok);transition:width .2s}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center}
-.chips button,.sug button,.mini{border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:7px 14px;border-radius:8px;cursor:pointer;font:inherit;font-size:.92rem}.chips button:hover,.sug button:hover{border-color:var(--ac)}.mini{padding:2px 10px}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--bd);margin-top:20px;overflow-x:auto}.tabs button{border:0;background:none;padding:9px 14px;color:var(--mut);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}.tabs button.on{color:var(--ac);box-shadow:inset 0 -2px var(--ac)}
-.sug{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:520px){.two{grid-template-columns:1fr}}
-.links{display:flex;flex-wrap:wrap;gap:8px}.links a{border:1px solid var(--bd);background:var(--card);padding:6px 12px;border-radius:8px;text-decoration:none}
-details{border-bottom:1px solid var(--bd);padding:10px 0}summary{cursor:pointer;font-weight:600}li{margin:6px 0}
-.tt{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:8px;width:36px;height:36px;cursor:pointer;font-size:1.1rem}.tt:hover{border-color:var(--ac)}
 
-@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes fade{from{opacity:0}to{opacity:1}}@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
-main>*:not(h1){animation:rise .45s ease both}main>*:nth-child(n+4){animation-delay:.08s}[data-p]:not([hidden]){animation:fade .25s ease}details[open] summary~*{animation:fade .25s}
-#rv{display:inline-block}.pulse{animation:pop .28s ease}
-body,header,.card,input,textarea,select,.chips button,.sug button,.mode button,.links a,.tt{transition:background-color .25s,border-color .25s,color .25s,transform .15s,box-shadow .2s}
-.chips button:hover,.sug button:hover,.links a:hover,.mode button:hover{transform:translateY(-1px);border-color:var(--ac)}.chips button:active,.sug button:active,.mode button:active{transform:scale(.97)}
-.card:hover{border-color:color-mix(in srgb,var(--ac) 45%,var(--bd))}.logo{transition:transform .25s}header .brand:hover .logo{transform:rotate(-8deg) scale(1.06)}.tt:active{transform:rotate(180deg)}
-a{text-underline-offset:3px}select{width:100%;font:inherit;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--in);color:var(--fg)}h3{font-size:1.05rem;margin:1.2rem 0 .2rem}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}.hd{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--bd)}
+.res-panel{background:var(--in);border:1px solid var(--bd);border-radius:12px;padding:18px 16px 14px;margin:18px 0 14px}
+.res{display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(2rem,5vw,2.5rem);font-weight:800;letter-spacing:-.02em;margin:0 0 4px;font-variant-numeric:tabular-nums}
+.res .ri{width:32px;height:32px}
+.res small{font-size:1rem;color:var(--mut);font-weight:600;letter-spacing:0}
+.out{font-weight:600;margin:8px 0 4px;text-align:center;font-variant-numeric:tabular-nums}
+.calc .out{background:var(--in);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin:16px 0 8px}
+.small{color:var(--mut);font-size:.88rem;font-variant-numeric:tabular-nums}
+.flowl,.usd{text-align:center}
+.usd{margin-top:10px}
+.flow{height:10px;border-radius:99px;background:color-mix(in srgb,var(--bad) 28%,transparent);overflow:hidden;margin:14px 0 6px}
+.flow i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width 320ms var(--ease-enter)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:center}
+.chips button,.sug button,.mini{border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:7px 14px;border-radius:8px;cursor:pointer;font:inherit;font-size:.9rem;font-weight:500;font-variant-numeric:tabular-nums;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mini{padding:3px 10px;font-size:.84rem}
+.chips button.active-chip{border-color:var(--ac);color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--card))}
+.chips button[data-c],.chips button.share{font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.chips button.copied,.chips button.share.copied{border-color:var(--ok);color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--card))}
+.icon-swap{display:inline-grid;place-items:center;width:15px;height:15px;flex:none}
+.icon-swap>svg{grid-area:1/1;transition:opacity 180ms var(--ease-out),scale 180ms var(--ease-out),filter 180ms var(--ease-out)}
+.icon-swap>.i-check,[data-copied] .icon-swap>.i-copy{opacity:0;scale:.5;filter:blur(3px)}
+[data-copied] .icon-swap>.i-check{opacity:1;scale:1;filter:blur(0)}
+
+.tabs{position:relative;display:flex;gap:4px;border-bottom:1px solid var(--bd);margin-top:22px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab-ind{position:absolute;bottom:0;left:0;height:2px;background:var(--ac);border-radius:2px;pointer-events:none;transition:transform 260ms var(--ease-enter),width 260ms var(--ease-enter)}
+.tabs button{border:0;background:none;padding:10px 14px;color:var(--mut);font:inherit;font-size:.93rem;font-weight:600;cursor:pointer;white-space:nowrap;border-radius:8px 8px 0 0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:color var(--dur-fast) var(--ease-out),background-color var(--dur-fast) var(--ease-out),transform var(--dur-press) var(--ease-out)}
+.tabs button.on{color:var(--ac)}
+.tabs:not([data-ready]) button.on{box-shadow:inset 0 -2px var(--ac)}
+
+.sug{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.two{grid-template-columns:1fr}}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{border:1px solid var(--bd);background:var(--card);padding:7px 13px;border-radius:8px;text-decoration:none;font-size:.93rem;font-weight:500}
+
+details{border-bottom:1px solid var(--bd);padding:12px 0;transition:border-color var(--dur-fast) var(--ease-out)}
+details summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-weight:600;list-style:none;padding:2px 0;transition:color var(--dur-fast) var(--ease-out)}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";font-size:1.15rem;font-weight:500;color:var(--mut);transition:transform 220ms var(--ease-out),color var(--dur-fast) var(--ease-out);flex:none}
+details[open] summary::after{transform:rotate(45deg);color:var(--ac)}
+details::details-content{block-size:0;overflow:clip;transition:block-size 240ms var(--ease-out),content-visibility 240ms allow-discrete}
+details[open]::details-content{block-size:auto}
+li{margin:6px 0}
+
+.tt{--w:52px;--h:30px;--pad:3px;--thumb:calc(var(--h) - var(--pad) * 2);position:relative;width:var(--w);height:var(--h);border:1px solid var(--bd);background:var(--in);color:var(--fg);border-radius:999px;cursor:pointer;padding:0;flex:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color var(--dur-base) var(--ease-out),border-color var(--dur-fast) var(--ease-out),transform var(--dur-press) var(--ease-out)}
+.tt__thumb{position:absolute;top:calc(var(--pad) - 1px);left:calc(var(--pad) - 1px);width:var(--thumb);height:var(--thumb);border-radius:50%;background:var(--card);border:1px solid var(--bd);box-shadow:0 1px 3px color-mix(in srgb,var(--fg) 16%,transparent);display:grid;place-items:center;transition:translate var(--spring-snappy-dur) var(--spring-snappy),scale 120ms var(--ease-out),background-color var(--dur-base) var(--ease-out),border-color var(--dur-fast) var(--ease-out)}
+.tt[aria-checked="true"] .tt__thumb{translate:calc(var(--w) - var(--thumb) - var(--pad) * 2) 0}
+.tt:active .tt__thumb{scale:1.12 .9}
+.tt__ico{grid-area:1/1;width:14px;height:14px;transition:opacity 180ms var(--ease-out),transform 240ms var(--ease-out)}
+.tt__sun{opacity:1;transform:rotate(0deg) scale(1)}
+.tt__moon{opacity:0;transform:rotate(-45deg) scale(.6)}
+.tt[aria-checked="true"] .tt__sun{opacity:0;transform:rotate(45deg) scale(.6)}
+.tt[aria-checked="true"] .tt__moon{opacity:1;transform:rotate(0deg) scale(1)}
+html[data-vt="theme"]::view-transition-old(root),html[data-vt="theme"]::view-transition-new(root){animation:none;mix-blend-mode:normal}
+
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes tab-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes menu-in{from{opacity:0;transform:translateY(-4px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:.65;transform:translateY(3px) scale(.985)}100%{opacity:1;transform:none}}
+
+main>h1{animation:rise 360ms var(--ease-enter) both}
+main>.tc,main>.calc{animation:rise var(--dur-reveal) var(--ease-enter) 40ms both}
+[data-p]:not([hidden]){animation:tab-in 200ms var(--ease-enter)}
+.sr{opacity:0;transform:translateY(12px);transition:opacity var(--dur-reveal) var(--ease-enter),transform var(--dur-reveal) var(--ease-enter);transition-delay:var(--sr-d,0ms)}
+.sr.in{opacity:1;transform:none}
+@supports(animation-timeline:scroll()){
+  .read-prog{position:absolute;left:0;right:0;bottom:-1px;height:2.5px;background:var(--ac);transform-origin:0 50%;transform:scaleX(0);animation:prog-grow linear both;animation-timeline:scroll(root)}
+}
+@keyframes prog-grow{to{transform:scaleX(1)}}
+
+#rv{display:inline-block}
+.pulse{animation:pop 240ms var(--ease-enter)}
+
+body,header,.card,input,textarea,select,.rb,.chips button,.sug button,.mini,.mode button,.links a,.tt{transition:background-color var(--dur-base) var(--ease-out),border-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out),transform var(--dur-press) var(--ease-out),box-shadow var(--dur-fast) var(--ease-out)}
+button:active:not(:disabled){transform:scale(.97)}
+.tt:active{transform:scale(.96)}
+
+@media(hover:hover) and (pointer:fine){
+  .rb:hover{border-color:color-mix(in srgb,var(--ac) 45%,var(--bd))}
+  .card:hover{border-color:color-mix(in srgb,var(--ac) 40%,var(--bd))}
+  .chips button:hover,.sug button:hover,.mini:hover,.links a:hover,.tt:hover{transform:translateY(-1px);border-color:var(--ac)}
+  .mode button:not(.on):hover{color:var(--fg)}
+  .tabs button:not(.on):hover{color:var(--fg);background:color-mix(in srgb,var(--pg) 60%,transparent)}
+  details summary:hover{color:var(--ac)}
+  header .brand:hover .logo{transform:rotate(-8deg) scale(1.06)}
+  .ft a{position:relative}
+  .ft a::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--ac);transform:scaleX(0);transform-origin:right;transition:transform 220ms var(--ease-out)}
+  .ft a:hover::after{transform:scaleX(1);transform-origin:left}
+}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+.hd{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--bd)}
 .hw{max-width:1040px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:14px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem;color:var(--fg);text-decoration:none;margin-right:auto}
-.nav{display:flex;align-items:center;gap:2px;flex-wrap:wrap}.nav>a,.dd summary{padding:8px 12px;border-radius:8px;color:var(--fg);text-decoration:none;font-size:.93rem;cursor:pointer;list-style:none}
-.nav>a:hover,.dd summary:hover{background:var(--pg)}.nav a[aria-current=page]{color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent)}
+.nav{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.nav>a,.dd summary{padding:8px 12px;border-radius:8px;color:var(--fg);text-decoration:none;font-size:.93rem;cursor:pointer;list-style:none;transition:background-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out)}
+.nav>a:hover,.dd summary:hover{background:var(--pg)}
+.nav a[aria-current=page]{color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent)}
 .dd{position:relative}.dd summary::-webkit-details-marker{display:none}.dd summary::after{content:"\25BE";margin-left:5px;font-size:.75rem}
-.menu{position:absolute;right:0;top:100%;margin-top:6px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:6px;min-width:200px;box-shadow:0 10px 28px rgba(0,0,0,.12);display:flex;flex-direction:column;z-index:20}
-.menu a{padding:8px 12px;border-radius:6px;color:var(--fg);text-decoration:none;font-size:.92rem}.menu a:hover{background:var(--pg)}
-@media(max-width:760px){.hw{flex-wrap:wrap}.nav{order:3;width:100%}.menu{left:0;right:auto}}
-.ft{background:var(--card);border-top:1px solid var(--bd);margin-top:32px}.fw{max-width:1040px;margin:auto;padding:36px 16px 20px;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:28px}
-.fw>div{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.fw h4{margin:0 0 4px;font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mut)}
-.fw a{color:var(--fg);text-decoration:none;font-size:.93rem}.fw a:hover{color:var(--ac)}.fb p{color:var(--mut);font-size:.9rem;margin:0;max-width:290px}
-.fbar{max-width:1040px;margin:auto;padding:14px 16px 22px;border-top:1px solid var(--bd);color:var(--mut);font-size:.85rem}
-@media(max-width:760px){.fw{grid-template-columns:1fr 1fr}.fb{grid-column:1/-1}}.dd summary.on{color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent)}.menu a[aria-current=page]{color:var(--ac);font-weight:600}.menu{display:none;margin-top:0;background:none;border:0;box-shadow:none;padding:8px 0 0;min-width:0;flex-direction:initial}
-.mi{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:6px;min-width:210px;box-shadow:0 10px 28px rgba(0,0,0,.14);display:flex;flex-direction:column;animation:fade .15s ease}
+.menu{position:absolute;right:0;top:100%;display:none;margin-top:0;background:none;border:0;box-shadow:none;padding:8px 0 0;min-width:0;z-index:20}
+.mi{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:6px;min-width:210px;box-shadow:0 10px 28px rgba(0,0,0,.14);display:flex;flex-direction:column;transform-origin:top right;animation:menu-in 160ms var(--ease-out)}
+.menu a{padding:8px 12px;border-radius:6px;color:var(--fg);text-decoration:none;font-size:.92rem;transition:background-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out)}
+.menu a:hover{background:var(--pg)}
 .dd:hover .menu,.dd:focus-within .menu,.dd.open .menu{display:block}
-.ddt{display:inline-block;padding:8px 12px;border-radius:8px;color:var(--fg);text-decoration:none;font-size:.93rem;cursor:pointer}.ddt::after{content:"\25BE";margin-left:5px;font-size:.75rem}
-.ddt:hover,.dd:hover .ddt,.dd:focus-within .ddt{background:var(--pg)}.ddt.on{color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent)}.note{background:color-mix(in srgb,var(--ac) 8%,var(--card));border:1px solid var(--bd);border-left:3px solid var(--ac);border-radius:8px;padding:10px 14px;font-size:.93rem;margin:16px 0}</style><Analytics /></head><body>
-<header class="hd"><div class="hw"><a href="/" class="brand"><span class="logo" aria-hidden="true"></span>Robux Tax Calculator</a><nav class="nav" aria-label="Main"><a href="/" aria-current={path === '/' ? 'page' : undefined}>Tax Calculator</a><div class="dd"><a href="/robux-to-usd-calculator" class={path.startsWith('/robux-to-') ? 'ddt on' : 'ddt'} aria-haspopup="true">DevEx Calculator</a><div class="menu"><div class="mi"><a href="/robux-to-usd-calculator" aria-current={path === '/robux-to-usd-calculator' ? 'page' : undefined}>Robux to USD</a><a href="/robux-to-eur-calculator" aria-current={path === '/robux-to-eur-calculator' ? 'page' : undefined}>Robux to EUR</a><a href="/robux-to-gbp-calculator" aria-current={path === '/robux-to-gbp-calculator' ? 'page' : undefined}>Robux to GBP</a><a href="/robux-to-cad-calculator" aria-current={path === '/robux-to-cad-calculator' ? 'page' : undefined}>Robux to CAD</a><a href="/robux-to-aud-calculator" aria-current={path === '/robux-to-aud-calculator' ? 'page' : undefined}>Robux to AUD</a><a href="/robux-to-inr-calculator" aria-current={path === '/robux-to-inr-calculator' ? 'page' : undefined}>Robux to INR</a></div></div></div><a href="/blog" aria-current={path.startsWith('/blog') ? 'page' : undefined}>Blog</a><a href="/about" aria-current={path === '/about' ? 'page' : undefined}>About</a><a href="/contact" aria-current={path === '/contact' ? 'page' : undefined}>Contact</a></nav><button id="tt" type="button" class="tt" aria-label="Toggle light or dark theme">&#9680;</button></div></header>
+.ddt{display:inline-block;padding:8px 12px;border-radius:8px;color:var(--fg);text-decoration:none;font-size:.93rem;cursor:pointer;transition:background-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out)}
+.ddt::after{content:"\25BE";margin-left:5px;font-size:.75rem}
+.ddt:hover,.dd:hover .ddt,.dd:focus-within .ddt{background:var(--pg)}
+.ddt.on{color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent)}
+.dd summary.on{color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent)}
+.menu a[aria-current=page]{color:var(--ac);font-weight:600}
+@media(max-width:760px){.hw{flex-wrap:wrap;padding:8px 14px;gap:8px 12px}.nav{order:3;width:100%;gap:2px}.nav>a,.ddt{padding:7px 9px;font-size:.88rem}.menu{left:0;right:auto}.mi{transform-origin:top left}}
+@media(max-width:520px){
+  main{padding:8px 14px 44px}
+  .card{padding:16px;border-radius:12px}
+  .mode button{min-width:120px;padding:10px 10px;font-size:.88rem}
+  .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+  .chips button{padding:9px 6px;font-size:.86rem;min-height:40px;justify-content:center}
+  .chips button[data-c]{grid-column:span 2}
+  .chips button.share{grid-column:1/-1}
+  .tabs button{padding:10px 11px;font-size:.88rem;min-height:42px}
+  details summary{padding:4px 0;min-height:42px}
+}
+
+.blog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:20px 0}
+.blog-card{display:flex;flex-direction:column;margin:0;text-decoration:none;color:inherit;height:100%}
+.blog-card h2{margin:8px 0 8px;font-size:1.18rem;line-height:1.3;color:var(--fg);transition:color var(--dur-fast) var(--ease-out)}
+.blog-card p{color:var(--mut);font-size:.93rem;margin:0 0 14px;flex:1}
+.blog-meta{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--mut);font-weight:600;letter-spacing:.02em}
+.blog-tag{background:color-mix(in srgb,var(--ac) 10%,transparent);color:var(--ac);padding:2px 8px;border-radius:999px;font-weight:600}
+.blog-more{display:inline-flex;align-items:center;gap:5px;font-size:.88rem;font-weight:600;color:var(--lk)}
+.blog-more svg,.rel-card svg{transition:transform var(--dur-fast) var(--ease-out)}
+@media(hover:hover) and (pointer:fine){
+  .blog-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--ac) 50%,var(--bd))}
+  .blog-card:hover h2{color:var(--ac)}
+  .blog-card:hover .blog-more svg,.rel-card:hover svg{transform:translateX(3px)}
+}
+.art-hd{margin:12px 0 22px;padding-bottom:16px;border-bottom:1px solid var(--bd)}
+.art-hd h1{margin:8px 0 10px}
+.art-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;color:var(--mut);font-size:.88rem}
+.art-body{max-width:68ch}
+.art-body ul,.art-body ol{padding-left:1.35rem}
+.cta-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;background:color-mix(in srgb,var(--ac) 6%,var(--card));border-color:color-mix(in srgb,var(--ac) 28%,var(--bd))}
+.cta-card h3{margin:0 0 4px}
+.cta-card p{margin:0;color:var(--mut);font-size:.92rem}
+.cta-actions{display:flex;flex-wrap:wrap;gap:8px}
+.cta-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:9px;font-size:.9rem;font-weight:600;text-decoration:none;background:var(--ac);color:#fff;transition:transform var(--dur-press) var(--ease-out),opacity var(--dur-fast) var(--ease-out)}
+.cta-btn.sec{background:var(--card);color:var(--fg);border:1px solid var(--bd)}
+.cta-btn:active{transform:scale(.97)}
+.rel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
+.rel-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:var(--card);border:1px solid var(--bd);border-radius:10px;text-decoration:none;color:var(--fg);font-weight:600;font-size:.92rem;transition:border-color var(--dur-fast) var(--ease-out),transform var(--dur-press) var(--ease-out),color var(--dur-fast) var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.rel-card:hover{border-color:var(--ac);color:var(--ac);transform:translateY(-1px)}.cta-btn:hover{opacity:.92}}
+
+.ft{background:var(--card);border-top:1px solid var(--bd);margin-top:40px}
+.fw{max-width:1040px;margin:auto;padding:36px 16px 20px;display:grid;grid-template-columns:1.35fr 1fr 1fr .9fr .9fr;gap:24px}
+.fw>div{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.fw h4{margin:0 0 4px;font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mut)}
+.fw a{color:var(--fg);text-decoration:none;font-size:.93rem}.fw a:hover{color:var(--ac)}
+.fb p{color:var(--mut);font-size:.9rem;margin:0;max-width:290px}
+.fbar{max-width:1040px;margin:auto;padding:14px 16px 22px;border-top:1px solid var(--bd);color:var(--mut);font-size:.85rem}
+@media(max-width:900px){.fw{grid-template-columns:1fr 1fr}.fb{grid-column:1/-1}}
+.note{background:color-mix(in srgb,var(--ac) 8%,var(--card));border:1px solid var(--bd);border-left:3px solid var(--ac);border-radius:10px;padding:12px 15px;font-size:.93rem;margin:18px 0}
+</style><Analytics /></head><body>
+<header class="hd"><div class="hw"><a href="/" class="brand"><span class="logo" aria-hidden="true"></span>Robux Tax Calculator</a><nav class="nav" aria-label="Main"><div class="dd"><a href="/" class={isTaxTool ? 'ddt on' : 'ddt'} aria-haspopup="true">Tax Calculator</a><div class="menu"><div class="mi"><a href="/" aria-current={path === '/' ? 'page' : undefined}>Main Tax Calculator</a><a href="/robux-after-tax" aria-current={path === '/robux-after-tax' ? 'page' : undefined}>Robux After Tax</a><a href="/robux-before-tax" aria-current={path === '/robux-before-tax' ? 'page' : undefined}>Robux Before Tax</a><a href="/gamepass-tax-calculator" aria-current={path === '/gamepass-tax-calculator' ? 'page' : undefined}>Game Pass Calculator</a><a href="/developer-product-calculator" aria-current={path === '/developer-product-calculator' ? 'page' : undefined}>Developer Product Calculator</a><a href="/robux-tax-chart" aria-current={path === '/robux-tax-chart' ? 'page' : undefined}>Robux Tax Chart</a></div></div></div><div class="dd"><a href="/robux-to-usd-calculator" class={path.startsWith('/robux-to-') ? 'ddt on' : 'ddt'} aria-haspopup="true">DevEx Calculator</a><div class="menu"><div class="mi"><a href="/robux-to-usd-calculator" aria-current={path === '/robux-to-usd-calculator' ? 'page' : undefined}>Robux to USD</a><a href="/robux-to-eur-calculator" aria-current={path === '/robux-to-eur-calculator' ? 'page' : undefined}>Robux to EUR</a><a href="/robux-to-gbp-calculator" aria-current={path === '/robux-to-gbp-calculator' ? 'page' : undefined}>Robux to GBP</a><a href="/robux-to-cad-calculator" aria-current={path === '/robux-to-cad-calculator' ? 'page' : undefined}>Robux to CAD</a><a href="/robux-to-aud-calculator" aria-current={path === '/robux-to-aud-calculator' ? 'page' : undefined}>Robux to AUD</a><a href="/robux-to-inr-calculator" aria-current={path === '/robux-to-inr-calculator' ? 'page' : undefined}>Robux to INR</a></div></div></div><a href="/blog" aria-current={path.startsWith('/blog') ? 'page' : undefined}>Blog</a><a href="/about" aria-current={path === '/about' ? 'page' : undefined}>About</a><a href="/contact" aria-current={path === '/contact' ? 'page' : undefined}>Contact</a></nav><div class="dd lang-dd"><a href={currentLang.path} class="ddt" aria-haspopup="true" aria-label="Language">{currentLang.code.toUpperCase()}</a><div class="menu"><div class="mi">{LANGUAGES.map((l) => <a href={l.path} hreflang={l.code} lang={l.code} aria-current={l.code === lang ? 'page' : undefined}>{l.native} ({l.code.toUpperCase()})</a>)}</div></div></div><button id="tt" type="button" role="switch" aria-checked="false" class="tt" aria-label="Toggle dark theme"><span class="tt__thumb" aria-hidden="true"><svg class="tt__ico tt__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="tt__ico tt__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span></button></div>{progress && <div class="read-prog" aria-hidden="true"></div>}</header>
 <main><slot /></main>
-<footer class="ft"><div class="fw"><div class="fb"><a href="/" class="brand"><span class="logo" aria-hidden="true"></span>Robux Tax Calculator</a><p>Free calculators and guides that help Roblox creators price items and estimate payouts.</p></div><div><h4>Calculators</h4><a href="/">Robux Tax Calculator</a><a href="/robux-tax-chart">Robux Tax Chart</a><a href="/robux-to-usd-calculator">Robux to USD</a><a href="/robux-to-eur-calculator">Robux to EUR</a><a href="/robux-to-gbp-calculator">Robux to GBP</a><a href="/robux-to-cad-calculator">Robux to CAD</a><a href="/robux-to-aud-calculator">Robux to AUD</a><a href="/robux-to-inr-calculator">Robux to INR</a></div><div><h4>Guides</h4><a href="/rates">DevEx Rates &amp; Changelog</a><a href="/blog/devex-calculator-guide">DevEx Calculator Guide</a><a href="/guides/what-is-robux-tax">What is the Robux tax?</a><a href="/blog/how-to-price-a-gamepass">Pricing a gamepass</a><a href="/blog/robux-to-real-money">Robux to real money</a><a href="/blog/robux-earnings-mistakes">Earnings mistakes</a></div><div><h4>Company</h4><a href="/about">About</a><a href="/contact">Contact</a><a href="/blog">Blog</a><a href="/sitemap.xml">Sitemap</a><a href="https://create.roblox.com/docs" rel="noopener" target="_blank">Roblox creator docs</a></div></div><div class="fbar">&copy; 2026 Robux Tax Calculator</div></footer>
-<script is:inline>document.addEventListener("click",function(e){document.querySelectorAll(".dd.open").forEach(function(d){if(!d.contains(e.target))d.classList.remove("open")})});document.querySelectorAll(".ddt").forEach(function(a){a.addEventListener("click",function(e){if(matchMedia("(hover:none)").matches){e.preventDefault();a.parentNode.classList.toggle("open")}})});document.getElementById("tt").onclick=function(){var d=document.documentElement,c=d.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"),n=c==="dark"?"light":"dark";d.dataset.theme=n;try{localStorage.setItem("theme",n)}catch(e){}};</script>
+<footer class="ft"><div class="fw"><div class="fb"><a href="/" class="brand"><span class="logo" aria-hidden="true"></span>Robux Tax Calculator</a><p>Free calculators and guides that help Roblox creators price items and estimate payouts.</p></div><div><h4>Calculators</h4><a href="/">Robux Tax Calculator</a><a href="/robux-after-tax">Robux After Tax</a><a href="/robux-before-tax">Robux Before Tax</a><a href="/gamepass-tax-calculator">Game Pass Calculator</a><a href="/developer-product-calculator">Developer Product Calculator</a><a href="/robux-tax-chart">Robux Tax Chart</a><a href="/robux-to-usd-calculator">Robux to USD</a><a href="/robux-to-eur-calculator">Robux to EUR</a><a href="/robux-to-gbp-calculator">Robux to GBP</a><a href="/robux-to-cad-calculator">Robux to CAD</a><a href="/robux-to-aud-calculator">Robux to AUD</a><a href="/robux-to-inr-calculator">Robux to INR</a></div><div><h4>Guides</h4><a href="/rates">DevEx Rates &amp; Changelog</a><a href="/blog/how-long-does-roblox-hold-pending-robux">Pending Robux Guide</a><a href="/blog/roblox-devex-requirements">DevEx Requirements</a><a href="/blog/devex-calculator-guide">DevEx Calculator Guide</a><a href="/guides/what-is-robux-tax">What is the Robux tax?</a><a href="/blog/how-to-price-a-gamepass">Pricing a gamepass</a><a href="/blog/robux-to-real-money">Robux to real money</a><a href="/blog/robux-earnings-mistakes">Earnings mistakes</a></div><div><h4>Languages</h4>{LANGUAGES.map((l) => <a href={l.path} hreflang={l.code} lang={l.code}>{l.native}</a>)}</div><div><h4>Info</h4><a href="/about">About</a><a href="/contact">Contact</a><a href="/blog">Blog</a><a href="/privacy-policy">Privacy Policy</a><a href="/terms-and-conditions">Terms &amp; Conditions</a><a href="/sitemap.xml">Sitemap</a><a href="https://create.roblox.com/docs" rel="noopener" target="_blank">Roblox creator docs</a></div></div><div class="fbar">&copy; 2026 Robux Tax Calculator · robuxtaxcalculator.online</div></footer>
+<script is:inline>document.addEventListener("click",function(e){document.querySelectorAll(".dd.open").forEach(function(d){if(!d.contains(e.target))d.classList.remove("open")})});document.querySelectorAll(".ddt").forEach(function(a){a.addEventListener("click",function(e){if(matchMedia("(hover:none)").matches){e.preventDefault();a.parentNode.classList.toggle("open")}})});(function(){var btn=document.getElementById("tt"),html=document.documentElement;var isDark=function(){return(html.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"))==="dark"};var sync=function(){btn.setAttribute("aria-checked",isDark()?"true":"false")};sync();btn.addEventListener("click",function(e){var next=isDark()?"light":"dark",reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;var apply=function(){html.dataset.theme=next;try{localStorage.setItem("theme",next)}catch(err){}sync()};if(!document.startViewTransition||reduce){apply();return}var r=btn.getBoundingClientRect(),x=e.detail===0?r.left+r.width/2:e.clientX,y=e.detail===0?r.top+r.height/2:e.clientY,rad=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));html.dataset.vt="theme";var vt=document.startViewTransition(apply);vt.finished.finally(function(){delete html.dataset.vt});vt.ready.then(function(){html.animate({clipPath:["circle(0px at "+x+"px "+y+"px)","circle("+rad+"px at "+x+"px "+y+"px)"]}, {duration:520,easing:"cubic-bezier(0.76,0,0.24,1)",pseudoElement:"::view-transition-new(root)"})})})})();(function(){if(matchMedia("(prefers-reduced-motion:reduce)").matches||!("IntersectionObserver" in window))return;var els=document.querySelectorAll("main>h2,main>.card:not(.tc):not(.calc),main>.blog-grid>.blog-card,main>details,main>.note");var h=innerHeight,idx=0;var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{rootMargin:"0px 0px -6% 0px",threshold:0.05});els.forEach(function(el){var r=el.getBoundingClientRect();if(r.top>h*0.92){el.style.setProperty("--sr-d",Math.min(idx*35,140)+"ms");idx++;el.classList.add("sr");io.observe(el)}})})();</script>
 </body></html>

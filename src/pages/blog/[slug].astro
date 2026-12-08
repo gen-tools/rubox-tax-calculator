@@ -3,18 +3,36 @@ import Layout from '../../layouts/Layout.astro';
 import { posts } from '../../data/posts.js';
 import { blog as blogFaq } from '../../data/faqs.js';
 import Faq from '../../components/Faq.astro';
-const p = posts.find((x) => x.slug === Astro.params.slug);
-if (!p) return Astro.rewrite('/404');
-const others = posts.filter((x) => x !== p);
-const schema = [{'@context':'https://schema.org','@type':'Article',publisher:{'@id':'https://robux-tax-calculator.vercel.app/#org'},headline:p.title,description:p.desc,datePublished:'2026-11-07',dateModified:'2026-11-07'}];
+import { SITE } from '../../data/site.js';
+
+export function getStaticPaths() {
+  return posts.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+
+const { p } = Astro.props;
+const others = posts.filter((x) => x.slug !== p.slug);
+const pubDate = p.date || '2026-11-07';
+const pubLabel = p.dateLabel || 'Nov 7, 2026';
+const schema = [{'@context':'https://schema.org','@type':'Article',publisher:{'@id':SITE+'/#org'},author:{'@id':SITE+'/#org'},mainEntityOfPage:{'@type':'WebPage','@id':`${SITE}/blog/${p.slug}`},headline:p.title,description:p.desc,datePublished:pubDate,dateModified:pubDate}];
 const faq = blogFaq[p.slug] || [];
 if (faq.length) schema.push({'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
+const mins = Math.max(1, Math.round(p.body.join(' ').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length / 210));
+const arrow = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
 ---
-<Layout title={`${p.title} | Robux Tax Calculator`} description={p.desc} path={`/blog/${p.slug}`} schema={schema}>
-<p class="small"><a href="/blog">Blog</a> / {p.title}</p>
-<h1>{p.title}</h1><p class="small">Published 2026-11-07</p>
+<Layout title={`${p.title} | Robux Tax Calculator`} description={p.desc} path={`/blog/${p.slug}`} schema={schema} progress={true}>
+<header class="art-hd">
+  <p class="small" style="margin:0"><a href="/blog">Blog</a> / {p.title}</p>
+  <h1>{p.title}</h1>
+  <div class="art-meta"><span class="blog-tag">Guide</span><span>Published {pubLabel}</span><span>{mins} min read</span></div>
+</header>
+<article class="art-body">
 {p.body.map((h) => <Fragment set:html={h} />)}
-<Faq items={faq} />
+</article>
+<div class="card cta-card">
+  <div><h3>Run the numbers yourself</h3><p>Check your take-home Robux or DevEx payout in seconds.</p></div>
+  <div class="cta-actions"><a class="cta-btn" href="/">Robux Tax Calculator</a><a class="cta-btn sec" href="/robux-to-usd-calculator">DevEx to USD</a></div>
+</div>
+{faq.length > 0 && <Faq items={faq} />}
 <h2>Keep reading</h2>
-<div class="links">{others.map((o) => <a href={`/blog/${o.slug}`}>{o.title}</a>)}<a href="/">Robux Tax Calculator</a></div>
+<div class="rel-grid">{others.map((o) => <a class="rel-card" href={`/blog/${o.slug}`}><span>{o.title}</span><Fragment set:html={arrow} /></a>)}<a class="rel-card" href="/guides/what-is-robux-tax"><span>What Is the Robux Tax?</span><Fragment set:html={arrow} /></a></div>
 </Layout>

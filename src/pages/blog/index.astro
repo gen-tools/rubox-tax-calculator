@@ -1,10 +1,28 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { posts } from '../../data/posts.js';
+const mins = (body) => Math.max(1, Math.round(body.join(' ').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length / 210));
+const arrow = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>';
 ---
 <Layout title="Robux Creator Blog: Pricing, DevEx and Earnings Guides" description="Short, practical guides on pricing items, converting Robux to money and avoiding common earnings mistakes." path="/blog">
 <h1>Robux Creator Blog</h1>
 <p>Practical guides that pair with the calculators. Every post links to a tool you can try straight away.</p>
-{posts.map((p) => <div class="card"><h2 style="margin-top:0"><a href={`/blog/${p.slug}`}>{p.title}</a></h2><p>{p.desc}</p></div>)}
-<div class="card"><h2 style="margin-top:0"><a href="/guides/what-is-robux-tax">What Is the Robux Tax?</a></h2><p>A plain-English explanation of the platform fee and why it matters for pricing.</p></div>
+<div class="blog-grid">
+{posts.map((p) => (
+  <a class="card blog-card" href={`/blog/${p.slug}`}>
+    <div class="blog-meta"><span class="blog-tag">Guide</span><span>{mins(p.body)} min read</span></div>
+    <h2>{p.title}</h2>
+    <p>{p.desc}</p>
+    <span class="blog-more">Read guide <Fragment set:html={arrow} /></span>
+  </a>
+))}
+  <a class="card blog-card" href="/guides/what-is-robux-tax">
+    <div class="blog-meta"><span class="blog-tag">Explainer</span><span>2 min read</span></div>
+    <h2>What Is the Robux Tax?</h2>
+    <p>A plain-English explanation of the platform fee and why it matters for pricing.</p>
+    <span class="blog-more">Read guide <Fragment set:html={arrow} /></span>
+  </a>
+</div>
+<h2>Popular calculators</h2>
+<div class="links"><a href="/">Robux Tax Calculator</a><a href="/robux-after-tax">Robux After Tax</a><a href="/robux-before-tax">Robux Before Tax</a><a href="/gamepass-tax-calculator">Game Pass Calculator</a><a href="/developer-product-calculator">Developer Product Calculator</a><a href="/robux-to-usd-calculator">Robux to USD (DevEx)</a><a href="/rates">DevEx Rates</a></div>
 </Layout>

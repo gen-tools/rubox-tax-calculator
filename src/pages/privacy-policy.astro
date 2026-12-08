@@ -1,0 +1,34 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE } from '../data/site.js';
+const schema = [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Privacy Policy', url: SITE + '/privacy-policy', dateModified: '2026-12-09' }];
+---
+<Layout title="Privacy Policy | Robux Tax Calculator" description="How Robux Tax Calculator handles browser storage, analytics, external exchange-rate requests, and user privacy." path="/privacy-policy" schema={schema}>
+<h1>Privacy Policy</h1>
+<p class="small">Effective date: December 9, 2026</p>
+<p>Robux Tax Calculator (<a href="/">robuxtaxcalculator.online</a>) is an independent, free set of calculation tools for Roblox creators. This Privacy Policy explains what limited information is processed when you use the website.</p>
+
+<h2>1. No accounts or Roblox credentials</h2>
+<p>You do not need to create an account, sign in, or share your Roblox username or password to use any calculator or guide on this site. All Robux tax and DevEx calculations run locally inside your browser.</p>
+
+<h2>2. Browser local storage</h2>
+<p>To make the calculators more convenient, your browser stores two small preferences locally using <code>localStorage</code>:</p>
+<ul>
+  <li><strong>Theme preference:</strong> Whether you selected light mode or dark mode.</li>
+  <li><strong>Recent calculations:</strong> Up to your last five entered Robux amounts in the main tax calculator.</li>
+</ul>
+<p>This data stays strictly on your device and is never transmitted to our servers. You can clear it at any time through your browser settings.</p>
+
+<h2>3. Analytics</h2>
+<p>This site uses Vercel Web Analytics to measure aggregate page views and general performance without setting invasive advertising cookies or building personal profiles.</p>
+
+<h2>4. External requests &amp; third-party links</h2>
+<p>On currency converter pages (such as <a href="/robux-to-eur-calculator">Robux to EUR</a> or <a href="/robux-to-gbp-calculator">Robux to GBP</a>), your browser may request the latest exchange rate from the public Frankfurter API if a live rate is needed. We also link to official <a href="https://create.roblox.com/docs" rel="noopener" target="_blank">Roblox creator documentation</a> and support pages, which are governed by Roblox's own privacy policies.</p>
+
+<h2>5. Contact</h2>
+<p>If you have questions about this Privacy Policy, please visit our <a href="/contact">Contact page</a>.</p>
+
+<h2>Helpful links</h2>
+<div class="links"><a href="/">Robux Tax Calculator</a><a href="/terms-and-conditions">Terms &amp; Conditions</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/blog">Blog</a></div>
+</Layout>
+

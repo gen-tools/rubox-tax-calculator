@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Faq from '../components/Faq.astro';
 import rates from '../data/rates.json';
+import { SITE } from '../data/site.js';
 const fee = rates.marketplaceFee, pct = Math.round(fee * 100);
 const keep = (p) => Math.floor(p * (1 - fee) + 1e-9);
 const need = (k) => { let n = Math.max(0, Math.floor(k / (1 - fee)) - 2); while (keep(n) < k) n++; return n; };
@@ -15,7 +16,7 @@ const faq = [
  ['Why is my take not exactly 70%?', 'Roblox deals in whole Robux, and this chart rounds each sale down, so odd prices lose a fraction.'],
  ['Does this chart work for avatar items?', 'No, Marketplace avatar items use different splits, so check the fee table in the creator docs.']
 ];
-const schema = [{'@context':'https://schema.org','@type':'WebPage',name:'Robux Tax Chart',url:'https://robux-tax-calculator.vercel.app/robux-tax-chart',dateModified:rates.verifiedAt},{'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}];
+const schema = [{'@context':'https://schema.org','@type':'WebPage',name:'Robux Tax Chart',url:SITE+'/robux-tax-chart',dateModified:rates.verifiedAt},{'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}];
 ---
 <Layout title="Robux Tax Chart: How Much Is X Robux After Tax?" description={`Robux tax chart showing what you keep after Roblox's ${pct}% fee on passes and developer products, from 10 to 10,000 Robux, plus the price needed to keep a target.`} path="/robux-tax-chart" schema={schema}>
 <h1>Robux Tax Chart</h1>

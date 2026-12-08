@@ -1,5 +1,5 @@
 ---
-const { items } = Astro.props;
+const { items, title = 'Frequently asked questions' } = Astro.props;
 ---
-<h2>Frequently asked questions</h2>
+<h2>{title}</h2>
 {items.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
