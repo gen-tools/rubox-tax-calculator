@@ -1,5 +1,6 @@
 ---
 import Analytics from '@vercel/analytics/astro';
+import FooterCharacter from '../components/FooterCharacter.astro';
 import { SITE, SITE_NAME, LANGUAGES } from '../data/site.js';
 const { title, description, path = '/', schema = [], noindex = true, progress = false, lang = 'en', ogLocale = 'en_US', alternates = null } = Astro.props;
 const site = SITE, name = SITE_NAME, url = site + path;
@@ -102,11 +103,12 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 .flow i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width 320ms var(--ease-enter)}
 
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:center}
-.chips button,.sug button,.mini{border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:7px 14px;border-radius:8px;cursor:pointer;font:inherit;font-size:.9rem;font-weight:500;font-variant-numeric:tabular-nums;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.chips button,.sug button,.mini{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:7px 14px;border-radius:8px;cursor:pointer;font:inherit;font-size:.9rem;font-weight:500;font-variant-numeric:tabular-nums;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .mini{padding:3px 10px;font-size:.84rem}
 .chips button.active-chip{border-color:var(--ac);color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--card))}
-.chips button[data-c],.chips button.share{font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.chips button[data-c],.chips button.share{font-weight:600}
 .chips button.copied,.chips button.share.copied{border-color:var(--ok);color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--card))}
+.chips button.copied .sweep__fill,.chips button.share.copied .sweep__fill{background:var(--ok)}
 .icon-swap{display:inline-grid;place-items:center;width:15px;height:15px;flex:none}
 .icon-swap>svg{grid-area:1/1;transition:opacity 180ms var(--ease-out),scale 180ms var(--ease-out),filter 180ms var(--ease-out)}
 .icon-swap>.i-check,[data-copied] .icon-swap>.i-copy{opacity:0;scale:.5;filter:blur(3px)}
@@ -122,15 +124,26 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 .sug{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:520px){.two{grid-template-columns:1fr}}
-.links{display:flex;flex-wrap:wrap;gap:8px}
-.links a{border:1px solid var(--bd);background:var(--card);padding:7px 13px;border-radius:8px;text-decoration:none;font-size:.93rem;font-weight:500}
+.links{display:flex;flex-wrap:wrap;gap:9px}
+.links a,.cta-btn{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:8px 14px;border-radius:9px;text-decoration:none;font-size:.93rem;font-weight:600;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sweep__fill{position:absolute;inset:0;z-index:-1;background:var(--ac);translate:-101% 0;pointer-events:none}
+.sweep__lbl{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;transition:color 220ms var(--ease-out)}
+.links a .sweep__lbl::after{content:"\2192";font-size:.88em;opacity:.65;transition:transform 220ms var(--ease-out),opacity 220ms var(--ease-out)}
+@media(hover:hover) and (pointer:fine){
+  .links a:is(:hover,:focus-visible),.chips button:is(:hover,:focus-visible),.sug button:is(:hover,:focus-visible),.mini:is(:hover,:focus-visible),.cta-btn.sec:is(:hover,:focus-visible){border-color:var(--ac)}
+  .chips button.copied:is(:hover,:focus-visible),.chips button.share.copied:is(:hover,:focus-visible){border-color:var(--ok)}
+  .links a:is(:hover,:focus-visible) .sweep__lbl,.chips button:is(:hover,:focus-visible) .sweep__lbl,.sug button:is(:hover,:focus-visible) .sweep__lbl,.mini:is(:hover,:focus-visible) .sweep__lbl,.cta-btn.sec:is(:hover,:focus-visible) .sweep__lbl{color:#fff}
+  .links a:is(:hover,:focus-visible) .sweep__lbl::after{transform:translateX(3px);opacity:1}
+}
+.links a:active,.chips button:active,.sug button:active,.mini:active{transform:scale(.97)}
 
-details{border-bottom:1px solid var(--bd);padding:12px 0;transition:border-color var(--dur-fast) var(--ease-out)}
+details{border-bottom:1px solid var(--bd);padding:12px 6px;border-radius:8px;transition:border-color var(--dur-fast) var(--ease-out),background-color var(--dur-base) var(--ease-out)}
+details[open]{background:color-mix(in srgb,var(--ac) 3%,transparent)}
 details summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;font-weight:600;list-style:none;padding:2px 0;transition:color var(--dur-fast) var(--ease-out)}
 details summary::-webkit-details-marker{display:none}
-details summary::after{content:"+";font-size:1.15rem;font-weight:500;color:var(--mut);transition:transform 220ms var(--ease-out),color var(--dur-fast) var(--ease-out);flex:none}
+details summary::after{content:"+";font-size:1.15rem;font-weight:500;color:var(--mut);transition:transform 240ms var(--ease-out),color var(--dur-fast) var(--ease-out);flex:none}
 details[open] summary::after{transform:rotate(45deg);color:var(--ac)}
-details::details-content{block-size:0;overflow:clip;transition:block-size 240ms var(--ease-out),content-visibility 240ms allow-discrete}
+details::details-content{block-size:0;overflow:clip;transition:block-size 260ms var(--ease-out),content-visibility 260ms allow-discrete}
 details[open]::details-content{block-size:auto}
 li{margin:6px 0}
 
@@ -152,13 +165,25 @@ html[data-vt="theme"]::view-transition-old(root),html[data-vt="theme"]::view-tra
 @keyframes pop{0%{opacity:.65;transform:translateY(3px) scale(.985)}100%{opacity:1;transform:none}}
 
 main>h1{animation:rise 360ms var(--ease-enter) both}
-main>.tc,main>.calc{animation:rise var(--dur-reveal) var(--ease-enter) 40ms both}
+main>p:first-of-type{animation:rise 380ms var(--ease-enter) 40ms both}
+main>.tc,main>.calc{animation:rise var(--dur-reveal) var(--ease-enter) 70ms both}
+.chips button{animation:rise 300ms var(--ease-enter) backwards}
+.chips button:nth-child(1){animation-delay:80ms}
+.chips button:nth-child(2){animation-delay:105ms}
+.chips button:nth-child(3){animation-delay:130ms}
+.chips button:nth-child(4){animation-delay:155ms}
+.chips button:nth-child(5){animation-delay:180ms}
+.chips button:nth-child(6){animation-delay:205ms}
 [data-p]:not([hidden]){animation:tab-in 200ms var(--ease-enter)}
-.sr{opacity:0;transform:translateY(12px);transition:opacity var(--dur-reveal) var(--ease-enter),transform var(--dur-reveal) var(--ease-enter);transition-delay:var(--sr-d,0ms)}
+.sr{opacity:0;transform:translateY(14px);transition:opacity var(--dur-reveal) var(--ease-enter),transform var(--dur-reveal) var(--ease-enter);transition-delay:var(--sr-d,0ms)}
 .sr.in{opacity:1;transform:none}
 @supports(animation-timeline:scroll()){
+  .hd{animation:hdr-shadow linear both;animation-timeline:scroll(root);animation-range:0px 100px}
+  .hd .logo{animation:hdr-logo linear both;animation-timeline:scroll(root);animation-range:0px 100px}
   .read-prog{position:absolute;left:0;right:0;bottom:-1px;height:2.5px;background:var(--ac);transform-origin:0 50%;transform:scaleX(0);animation:prog-grow linear both;animation-timeline:scroll(root)}
 }
+@keyframes hdr-shadow{to{box-shadow:0 4px 20px color-mix(in srgb,var(--fg) 7%,transparent)}}
+@keyframes hdr-logo{to{scale:.9}}
 @keyframes prog-grow{to{transform:scaleX(1)}}
 
 #rv{display:inline-block}
@@ -171,7 +196,8 @@ button:active:not(:disabled){transform:scale(.97)}
 @media(hover:hover) and (pointer:fine){
   .rb:hover{border-color:color-mix(in srgb,var(--ac) 45%,var(--bd))}
   .card:hover{border-color:color-mix(in srgb,var(--ac) 40%,var(--bd))}
-  .chips button:hover,.sug button:hover,.mini:hover,.links a:hover,.tt:hover{transform:translateY(-1px);border-color:var(--ac)}
+  .card:not(.tc):not(.calc):hover{transform:translateY(-2px)}
+  .chips button:hover,.sug button:hover,.mini:hover,.tt:hover{transform:translateY(-1px);border-color:var(--ac)}
   .mode button:not(.on):hover{color:var(--fg)}
   .tabs button:not(.on):hover{color:var(--fg);background:color-mix(in srgb,var(--pg) 60%,transparent)}
   details summary:hover{color:var(--ac)}
@@ -186,13 +212,15 @@ button:active:not(:disabled){transform:scale(.97)}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 
-.hd{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--bd)}
-.hw{max-width:1040px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:14px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem;color:var(--fg);text-decoration:none;margin-right:auto}
-.nav{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
-.nav>a,.dd summary{padding:8px 12px;border-radius:8px;color:var(--fg);text-decoration:none;font-size:.93rem;cursor:pointer;list-style:none;transition:background-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out)}
+.hd{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:saturate(1.5) blur(12px);backdrop-filter:saturate(1.5) blur(12px);border-bottom:1px solid var(--bd);transition:translate 280ms var(--ease-out),background-color var(--dur-base) var(--ease-out),border-color var(--dur-fast) var(--ease-out),box-shadow var(--dur-base) var(--ease-out)}
+.hd[data-hidden="true"]:not(:focus-within){translate:0 -100%}
+.hw{max-width:1040px;margin:auto;padding:10px 18px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;letter-spacing:-.01em;color:var(--fg);text-decoration:none;margin-right:auto}
+.nav{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.nav>a,.dd summary{padding:7px 11px;border-radius:8px;color:var(--fg);text-decoration:none;font-size:.92rem;font-weight:500;cursor:pointer;list-style:none;transition:background-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out)}
 .nav>a:hover,.dd summary:hover{background:var(--pg)}
-.nav a[aria-current=page]{color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent)}
+.nav a[aria-current=page]{color:var(--ac);font-weight:600;background:color-mix(in srgb,var(--ac) 10%,transparent)}
+.lang-dd .ddt{padding:6px 10px;border:1px solid var(--bd);background:var(--in);font-size:.82rem;font-weight:700;letter-spacing:.03em;border-radius:8px}
 .dd{position:relative}.dd summary::-webkit-details-marker{display:none}.dd summary::after{content:"\25BE";margin-left:5px;font-size:.75rem}
 .menu{position:absolute;right:0;top:100%;display:none;margin-top:0;background:none;border:0;box-shadow:none;padding:8px 0 0;min-width:0;z-index:20}
 .mi{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:6px;min-width:210px;box-shadow:0 10px 28px rgba(0,0,0,.14);display:flex;flex-direction:column;transform-origin:top right;animation:menu-in 160ms var(--ease-out)}
@@ -247,18 +275,22 @@ button:active:not(:disabled){transform:scale(.97)}
 .rel-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:var(--card);border:1px solid var(--bd);border-radius:10px;text-decoration:none;color:var(--fg);font-weight:600;font-size:.92rem;transition:border-color var(--dur-fast) var(--ease-out),transform var(--dur-press) var(--ease-out),color var(--dur-fast) var(--ease-out)}
 @media(hover:hover) and (pointer:fine){.rel-card:hover{border-color:var(--ac);color:var(--ac);transform:translateY(-1px)}.cta-btn:hover{opacity:.92}}
 
-.ft{background:var(--card);border-top:1px solid var(--bd);margin-top:40px}
-.fw{max-width:1040px;margin:auto;padding:36px 16px 20px;display:grid;grid-template-columns:1.35fr 1fr 1fr .9fr .9fr;gap:24px}
+.ft{container-type:inline-size;overflow:clip;background:var(--card);border-top:1px solid var(--bd);margin-top:48px}
+.fw{max-width:1040px;margin:auto;padding:38px 18px 22px;display:grid;grid-template-columns:1.35fr 1fr 1fr .9fr .9fr;gap:24px}
 .fw>div{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
-.fw h4{margin:0 0 4px;font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mut)}
-.fw a{color:var(--fg);text-decoration:none;font-size:.93rem}.fw a:hover{color:var(--ac)}
+.fw h4{margin:0 0 4px;font-size:.76rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.fw a{color:var(--fg);text-decoration:none;font-size:.92rem}.fw a:hover{color:var(--ac)}
 .fb p{color:var(--mut);font-size:.9rem;margin:0;max-width:290px}
-.fbar{max-width:1040px;margin:auto;padding:14px 16px 22px;border-top:1px solid var(--bd);color:var(--mut);font-size:.85rem}
+.fbar{max-width:1040px;margin:auto;padding:14px 18px 20px;border-top:1px solid var(--bd);color:var(--mut);font-size:.85rem;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.btt{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border:1px solid var(--bd);border-radius:8px;background:var(--in);color:var(--fg);text-decoration:none;font-size:.82rem;font-weight:600;transition:border-color var(--dur-fast) var(--ease-out),transform var(--dur-press) var(--ease-out)}
+.btt:hover{border-color:var(--ac);color:var(--ac)}
+.btt:active{transform:scale(.96)}
+.ft-wm{margin:8px 0 0;text-align:center;font-size:clamp(2.4rem,11cqi,7.5rem);font-weight:900;line-height:.82;letter-spacing:-.05em;color:color-mix(in srgb,var(--fg) 4.5%,transparent);user-select:none;translate:0 16%;white-space:nowrap}
 @media(max-width:900px){.fw{grid-template-columns:1fr 1fr}.fb{grid-column:1/-1}}
 .note{background:color-mix(in srgb,var(--ac) 8%,var(--card));border:1px solid var(--bd);border-left:3px solid var(--ac);border-radius:10px;padding:12px 15px;font-size:.93rem;margin:18px 0}
-</style><Analytics /></head><body>
+</style><Analytics /></head><body id="top">
 <header class="hd"><div class="hw"><a href="/" class="brand"><span class="logo" aria-hidden="true"></span>Robux Tax Calculator</a><nav class="nav" aria-label="Main"><div class="dd"><a href="/" class={isTaxTool ? 'ddt on' : 'ddt'} aria-haspopup="true">Tax Calculator</a><div class="menu"><div class="mi"><a href="/" aria-current={path === '/' ? 'page' : undefined}>Main Tax Calculator</a><a href="/robux-after-tax" aria-current={path === '/robux-after-tax' ? 'page' : undefined}>Robux After Tax</a><a href="/robux-before-tax" aria-current={path === '/robux-before-tax' ? 'page' : undefined}>Robux Before Tax</a><a href="/gamepass-tax-calculator" aria-current={path === '/gamepass-tax-calculator' ? 'page' : undefined}>Game Pass Calculator</a><a href="/developer-product-calculator" aria-current={path === '/developer-product-calculator' ? 'page' : undefined}>Developer Product Calculator</a><a href="/robux-tax-chart" aria-current={path === '/robux-tax-chart' ? 'page' : undefined}>Robux Tax Chart</a></div></div></div><div class="dd"><a href="/robux-to-usd-calculator" class={path.startsWith('/robux-to-') ? 'ddt on' : 'ddt'} aria-haspopup="true">DevEx Calculator</a><div class="menu"><div class="mi"><a href="/robux-to-usd-calculator" aria-current={path === '/robux-to-usd-calculator' ? 'page' : undefined}>Robux to USD</a><a href="/robux-to-eur-calculator" aria-current={path === '/robux-to-eur-calculator' ? 'page' : undefined}>Robux to EUR</a><a href="/robux-to-gbp-calculator" aria-current={path === '/robux-to-gbp-calculator' ? 'page' : undefined}>Robux to GBP</a><a href="/robux-to-cad-calculator" aria-current={path === '/robux-to-cad-calculator' ? 'page' : undefined}>Robux to CAD</a><a href="/robux-to-aud-calculator" aria-current={path === '/robux-to-aud-calculator' ? 'page' : undefined}>Robux to AUD</a><a href="/robux-to-inr-calculator" aria-current={path === '/robux-to-inr-calculator' ? 'page' : undefined}>Robux to INR</a></div></div></div><a href="/blog" aria-current={path.startsWith('/blog') ? 'page' : undefined}>Blog</a><a href="/about" aria-current={path === '/about' ? 'page' : undefined}>About</a><a href="/contact" aria-current={path === '/contact' ? 'page' : undefined}>Contact</a></nav><div class="dd lang-dd"><a href={currentLang.path} class="ddt" aria-haspopup="true" aria-label="Language">{currentLang.code.toUpperCase()}</a><div class="menu"><div class="mi">{LANGUAGES.map((l) => <a href={l.path} hreflang={l.code} lang={l.code} aria-current={l.code === lang ? 'page' : undefined}>{l.native} ({l.code.toUpperCase()})</a>)}</div></div></div><button id="tt" type="button" role="switch" aria-checked="false" class="tt" aria-label="Toggle dark theme"><span class="tt__thumb" aria-hidden="true"><svg class="tt__ico tt__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="tt__ico tt__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span></button></div>{progress && <div class="read-prog" aria-hidden="true"></div>}</header>
 <main><slot /></main>
-<footer class="ft"><div class="fw"><div class="fb"><a href="/" class="brand"><span class="logo" aria-hidden="true"></span>Robux Tax Calculator</a><p>Free calculators and guides that help Roblox creators price items and estimate payouts.</p></div><div><h4>Calculators</h4><a href="/">Robux Tax Calculator</a><a href="/robux-after-tax">Robux After Tax</a><a href="/robux-before-tax">Robux Before Tax</a><a href="/gamepass-tax-calculator">Game Pass Calculator</a><a href="/developer-product-calculator">Developer Product Calculator</a><a href="/robux-tax-chart">Robux Tax Chart</a><a href="/robux-to-usd-calculator">Robux to USD</a><a href="/robux-to-eur-calculator">Robux to EUR</a><a href="/robux-to-gbp-calculator">Robux to GBP</a><a href="/robux-to-cad-calculator">Robux to CAD</a><a href="/robux-to-aud-calculator">Robux to AUD</a><a href="/robux-to-inr-calculator">Robux to INR</a></div><div><h4>Guides</h4><a href="/rates">DevEx Rates &amp; Changelog</a><a href="/blog/how-long-does-roblox-hold-pending-robux">Pending Robux Guide</a><a href="/blog/roblox-devex-requirements">DevEx Requirements</a><a href="/blog/devex-calculator-guide">DevEx Calculator Guide</a><a href="/guides/what-is-robux-tax">What is the Robux tax?</a><a href="/blog/how-to-price-a-gamepass">Pricing a gamepass</a><a href="/blog/robux-to-real-money">Robux to real money</a><a href="/blog/robux-earnings-mistakes">Earnings mistakes</a></div><div><h4>Languages</h4>{LANGUAGES.map((l) => <a href={l.path} hreflang={l.code} lang={l.code}>{l.native}</a>)}</div><div><h4>Info</h4><a href="/about">About</a><a href="/contact">Contact</a><a href="/blog">Blog</a><a href="/privacy-policy">Privacy Policy</a><a href="/terms-and-conditions">Terms &amp; Conditions</a><a href="/sitemap.xml">Sitemap</a><a href="https://create.roblox.com/docs" rel="noopener" target="_blank">Roblox creator docs</a></div></div><div class="fbar">&copy; 2026 Robux Tax Calculator · robuxtaxcalculator.online</div></footer>
-<script is:inline>document.addEventListener("click",function(e){document.querySelectorAll(".dd.open").forEach(function(d){if(!d.contains(e.target))d.classList.remove("open")})});document.querySelectorAll(".ddt").forEach(function(a){a.addEventListener("click",function(e){if(matchMedia("(hover:none)").matches){e.preventDefault();a.parentNode.classList.toggle("open")}})});(function(){var btn=document.getElementById("tt"),html=document.documentElement;var isDark=function(){return(html.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"))==="dark"};var sync=function(){btn.setAttribute("aria-checked",isDark()?"true":"false")};sync();btn.addEventListener("click",function(e){var next=isDark()?"light":"dark",reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;var apply=function(){html.dataset.theme=next;try{localStorage.setItem("theme",next)}catch(err){}sync()};if(!document.startViewTransition||reduce){apply();return}var r=btn.getBoundingClientRect(),x=e.detail===0?r.left+r.width/2:e.clientX,y=e.detail===0?r.top+r.height/2:e.clientY,rad=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));html.dataset.vt="theme";var vt=document.startViewTransition(apply);vt.finished.finally(function(){delete html.dataset.vt});vt.ready.then(function(){html.animate({clipPath:["circle(0px at "+x+"px "+y+"px)","circle("+rad+"px at "+x+"px "+y+"px)"]}, {duration:520,easing:"cubic-bezier(0.76,0,0.24,1)",pseudoElement:"::view-transition-new(root)"})})})})();(function(){if(matchMedia("(prefers-reduced-motion:reduce)").matches||!("IntersectionObserver" in window))return;var els=document.querySelectorAll("main>h2,main>.card:not(.tc):not(.calc),main>.blog-grid>.blog-card,main>details,main>.note");var h=innerHeight,idx=0;var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{rootMargin:"0px 0px -6% 0px",threshold:0.05});els.forEach(function(el){var r=el.getBoundingClientRect();if(r.top>h*0.92){el.style.setProperty("--sr-d",Math.min(idx*35,140)+"ms");idx++;el.classList.add("sr");io.observe(el)}})})();</script>
+<footer class="ft"><div class="fw"><div class="fb"><a href="/" class="brand"><span class="logo" aria-hidden="true"></span>Robux Tax Calculator</a><p>Free calculators and guides that help Roblox creators price items and estimate payouts.</p></div><div><h4>Calculators</h4><a href="/">Robux Tax Calculator</a><a href="/robux-after-tax">Robux After Tax</a><a href="/robux-before-tax">Robux Before Tax</a><a href="/gamepass-tax-calculator">Game Pass Calculator</a><a href="/developer-product-calculator">Developer Product Calculator</a><a href="/robux-tax-chart">Robux Tax Chart</a><a href="/robux-to-usd-calculator">Robux to USD</a><a href="/robux-to-eur-calculator">Robux to EUR</a><a href="/robux-to-gbp-calculator">Robux to GBP</a><a href="/robux-to-cad-calculator">Robux to CAD</a><a href="/robux-to-aud-calculator">Robux to AUD</a><a href="/robux-to-inr-calculator">Robux to INR</a></div><div><h4>Guides</h4><a href="/rates">DevEx Rates &amp; Changelog</a><a href="/blog/how-long-does-roblox-hold-pending-robux">Pending Robux Guide</a><a href="/blog/roblox-devex-requirements">DevEx Requirements</a><a href="/blog/devex-calculator-guide">DevEx Calculator Guide</a><a href="/guides/what-is-robux-tax">What is the Robux tax?</a><a href="/blog/how-to-price-a-gamepass">Pricing a gamepass</a><a href="/blog/robux-to-real-money">Robux to real money</a><a href="/blog/robux-earnings-mistakes">Earnings mistakes</a></div><div><h4>Languages</h4>{LANGUAGES.map((l) => <a href={l.path} hreflang={l.code} lang={l.code}>{l.native}</a>)}</div><div><h4>Info</h4><a href="/about">About</a><a href="/contact">Contact</a><a href="/blog">Blog</a><a href="/privacy-policy">Privacy Policy</a><a href="/terms-and-conditions">Terms &amp; Conditions</a><a href="/sitemap.xml">Sitemap</a><a href="https://create.roblox.com/docs" rel="noopener" target="_blank">Roblox creator docs</a></div></div><FooterCharacter /><div class="fbar"><span>&copy; 2026 Robux Tax Calculator · robuxtaxcalculator.online</span><a href="#top" class="btt">Back to top &uarr;</a></div><p class="ft-wm" aria-hidden="true">ROBUX TAX</p></footer>
+<script is:inline>document.addEventListener("click",function(e){document.querySelectorAll(".dd.open").forEach(function(d){if(!d.contains(e.target))d.classList.remove("open")})});document.querySelectorAll(".ddt").forEach(function(a){a.addEventListener("click",function(e){if(matchMedia("(hover:none)").matches){e.preventDefault();a.parentNode.classList.toggle("open")}})});(function(){var btn=document.getElementById("tt"),html=document.documentElement;var isDark=function(){return(html.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"))==="dark"};var sync=function(){btn.setAttribute("aria-checked",isDark()?"true":"false")};sync();btn.addEventListener("click",function(e){var next=isDark()?"light":"dark",reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;var apply=function(){html.dataset.theme=next;try{localStorage.setItem("theme",next)}catch(err){}sync()};if(!document.startViewTransition||reduce){apply();return}var r=btn.getBoundingClientRect(),x=e.detail===0?r.left+r.width/2:e.clientX,y=e.detail===0?r.top+r.height/2:e.clientY,rad=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));html.dataset.vt="theme";var vt=document.startViewTransition(apply);vt.finished.finally(function(){delete html.dataset.vt});vt.ready.then(function(){html.animate({clipPath:["circle(0px at "+x+"px "+y+"px)","circle("+rad+"px at "+x+"px "+y+"px)"]}, {duration:520,easing:"cubic-bezier(0.76,0,0.24,1)",pseudoElement:"::view-transition-new(root)"})})})})();(function(){if(matchMedia("(prefers-reduced-motion:reduce)").matches||!("IntersectionObserver" in window))return;var els=document.querySelectorAll("main>h2,main>h3,main>p:not(:first-of-type),main>ul,main>ol,main>.card:not(.tc):not(.calc),main>.blog-grid>.blog-card,main>details,main>.note,main>.links,main>.rel-grid");var h=innerHeight,idx=0;var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{rootMargin:"0px 0px -5% 0px",threshold:0.04});els.forEach(function(el){var r=el.getBoundingClientRect();if(r.top>h*0.92){el.style.setProperty("--sr-d",Math.min(idx*30,150)+"ms");idx++;el.classList.add("sr");io.observe(el)}})})();(function(){var off={top:"0 -101%",right:"101% 0",bottom:"0 101%",left:"-101% 0"};var edge=function(e,el){var r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-0.5,y=(e.clientY-r.top)/r.height-0.5;return Math.abs(x)>Math.abs(y)?(x>0?"right":"left"):(y>0?"bottom":"top")};var bindSweep=function(el){if(!el||el.dataset.sw)return;el.dataset.sw="1";var lbl=document.createElement("span");lbl.className="sweep__lbl";while(el.firstChild)lbl.appendChild(el.firstChild);var fill=document.createElement("span");fill.className="sweep__fill";fill.setAttribute("aria-hidden","true");el.appendChild(fill);el.appendChild(lbl);var run=function(to,from){var cur=from||getComputedStyle(fill).translate;fill.getAnimations().forEach(function(an){an.cancel()});var red=matchMedia("(prefers-reduced-motion:reduce)").matches;fill.animate([{translate:cur==="none"?"0 0":cur},{translate:to}],{duration:red?0:360,easing:"cubic-bezier(0.23,1,0.32,1)",fill:"forwards"})};el.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse")run("0 0",off[edge(e,el)])});el.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse")run(off[edge(e,el)])});el.addEventListener("focus",function(){run("0 0",off.bottom)});el.addEventListener("blur",function(){run(off.bottom)})};var scan=function(){document.querySelectorAll(".links a,.chips button,.sug button,.mini,.cta-btn.sec").forEach(bindSweep)};scan();if("MutationObserver" in window){document.querySelectorAll(".sug,.hist").forEach(function(box){new MutationObserver(scan).observe(box,{childList:true})})}})();(function(){var hd=document.querySelector(".hd");if(!hd||matchMedia("(prefers-reduced-motion:reduce)").matches)return;var lastY=scrollY,tick=false;var update=function(){var y=scrollY,d=y-lastY;if(y<96){hd.removeAttribute("data-hidden");lastY=y}else if(Math.abs(d)>8){if(d>0)hd.setAttribute("data-hidden","true");else hd.removeAttribute("data-hidden");lastY=y}tick=false};addEventListener("scroll",function(){if(!tick){tick=true;requestAnimationFrame(update)}},{passive:true})})();</script>
 </body></html>
