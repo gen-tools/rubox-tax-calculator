@@ -13,13 +13,13 @@ export const TOOL_PAGES_A = {
     h1: 'Robux After Tax Calculator',
     mode: 'after',
     start: 1000,
-    quickAnswer: `To receive a specific amount after Roblox's ${pct}% fee, divide your target by ${(1 - fee).toFixed(2)} and round up. For example, keeping 1,000 Robux after tax requires a sale price of ${need(1000).toLocaleString('en-US')} Robux, whereas selling at 1,000 Robux leaves you ${keep(1000)} Robux.`,
+    quickAnswer: `For your own pass or Developer Product, this calculator uses Roblox's standard ${pct}% Marketplace Fee model. To estimate the price for a target, divide by ${(1 - fee).toFixed(2)} and round up. Under the calculator's rounding assumption, a target of 1,000 Robux requires ${need(1000).toLocaleString('en-US')} Robux, while a 1,000 Robux price estimates to ${keep(1000)}.`,
     sections: [
       {
         h2: 'What "Robux after tax" actually means',
         p: [
-          `Whenever a player buys a gamepass, developer product, or private server in your Roblox experience, you do not receive the full sticker price. Roblox deducts a ${pct}% marketplace fee at the moment of purchase, leaving ${100 - pct}% as your net creator payout. Players and developers commonly refer to this net figure as "Robux after tax."`,
-          `Knowing your after-tax Robux is essential before you budget for game development, pay collaborators, or estimate your cash-out value through the Developer Exchange (DevEx) program. If you plan around the sticker price instead of the after-tax payout, your budget will be overstated by nearly a third on every single transaction.`
+          `For a pass or Developer Product you own, Roblox documents a ${pct}% Marketplace Fee and a ${100 - pct}% creator share. Other sales—such as affiliate sales and avatar Marketplace items—can use different splits. This calculator's "Robux after tax" result is an estimate of that standard case.`,
+          `Use the estimated creator share when you budget for a game update, collaborator payment, or DevEx goal, then compare it with your Roblox transaction record. A gross sale total is not the same as your Earned Robux balance.`
         ],
         subs: [
           {
@@ -31,7 +31,7 @@ export const TOOL_PAGES_A = {
           {
             h3: 'Whole-number rounding and the 1-Robux trap',
             p: [
-              `Roblox processes transactions in whole Robux rather than decimals. When your target divided by ${(1 - fee).toFixed(2)} produces a fraction, rounding down leaves you 1 Robux short. For instance, if you want to keep 100 Robux after tax, dividing 100 by 0.70 gives 142.857. Setting the price to 142 leaves you 99 Robux (142 × 0.70 = 99.4, floored to 99), while setting it to ${need(100)} guarantees you keep 100.`
+              `This calculator models the creator share as a whole Robux amount rounded down after the fee. Under that assumption, if you want to keep 100 Robux, dividing 100 by 0.70 gives 142.857: a price of 142 models 99 Robux, while ${need(100)} models 100. Check your transaction records to confirm the actual credited amount.`
             ]
           }
         ]
@@ -43,8 +43,8 @@ export const TOOL_PAGES_A = {
         ],
         ol: [
           `Enter the exact Robux you want to keep in the main input box (for example, 1,000 or 5,000).`,
-          `Read the large result readout to see the minimum price to set on your pass or developer product.`,
-          `Check the visual split bar underneath to see the exact platform fee versus your net take-home.`,
+          `Read the large result to see the minimum price under this calculator's model for your pass or developer product.`,
+          `Use the split bar as a visual estimate of the modeled platform fee and creator share.`,
           `Open the Cleaner prices tab if you prefer a tidy shop price ending in 0 or 5 instead of an uneven number like ${need(1000).toLocaleString('en-US')}.`,
           `Use Copy link or Copy for Discord to share the exact calculation with your development team or client.`
         ]
@@ -74,7 +74,7 @@ export const TOOL_PAGES_A = {
         ],
         ul: [
           `Confusing Marketplace avatar fees with gamepass fees: The ${pct}% deduction applies to passes and developer products. Clothing, accessories, and UGC items sold on the Avatar Marketplace follow different creator revenue splits.`,
-          `Forgetting pending Robux timing: After-tax Robux from sales do not appear in your spendable balance immediately—they sit in pending status for a short holding period before clearing.`,
+          `Forgetting pending Robux: Sale proceeds may remain pending before they become available. The hold varies by transaction; check your Roblox transaction history rather than assuming a fixed number of days.`,
           `Estimating DevEx from gross sales: Always run your numbers through Robux after tax first, then convert the net Earned Robux into USD or local currency.`
         ]
       }
@@ -83,11 +83,11 @@ export const TOOL_PAGES_A = {
     tableMode: 'need',
     tableRows: [50, 100, 250, 500, 1000, 2500, 5000, 10000],
     faq: [
-      ['How much is 1,000 Robux after tax?', `A 1,000 Robux sale leaves you ${keep(1000)} Robux after the ${pct}% fee. If you want to keep 1,000 Robux after tax, set your price to ${need(1000).toLocaleString('en-US')}.`],
-      ['How do I calculate Robux after tax manually?', `Multiply the sale price by ${(1 - fee).toFixed(2)} and round down to the nearest whole Robux. To work backwards from a target payout, divide by ${(1 - fee).toFixed(2)} and round up.`],
-      ['Why is 143 the price to keep 100 Robux?', `Because 143 × 0.70 = 100.1, which rounds down to 100. A price of 142 produces 99.4, which rounds down to 99 Robux.`],
+      ['How much does this calculator estimate from a 1,000 Robux sale?', `For a pass or Developer Product you own, this calculator estimates ${keep(1000)} Robux from a 1,000 Robux price under its standard ${pct}% fee model. To target 1,000, it estimates a price of ${need(1000).toLocaleString('en-US')}.`],
+      ['How do I estimate Robux after the fee?', `For this calculator's standard pass and developer product model, multiply the sale price by ${(1 - fee).toFixed(2)}. The tool models any fractional result by rounding down; use Roblox transaction details for the credited amount. To estimate a price for a target, divide the target by ${(1 - fee).toFixed(2)} and round up.`],
+      ['Why does this calculator show 143 to target 100 Robux?', `At the modeled 70% creator share, 143 × 0.70 = 100.1, while 142 × 0.70 = 99.4. The calculator rounds its estimate down; check transaction records for Roblox's actual credited amount.`],
       ['How much is 10,000 Robux after tax?', `From a 10,000 Robux sale, you keep ${keep(10000).toLocaleString('en-US')} Robux. To keep 10,000 Robux after tax, set the price to ${need(10000).toLocaleString('en-US')} Robux.`],
-      ['Does Roblox take 30% on group payouts?', 'No. Group payouts from funds already inside a group do not incur an additional 30% fee; the 30% fee was already collected when the player made the original purchase.'],
+      ['Does a group payout have another marketplace fee?', 'A group payout distributes existing group funds; it is separate from the transaction that originally earned those funds. Whether funds count as Earned Robux for DevEx depends on their source and Roblox review.'],
       ['Can I convert my after-tax Robux to real currency?', 'Yes. Once your Earned Robux clear after the 30% fee, use our Robux to USD calculator to estimate your DevEx cash-out value.']
     ]
   },
@@ -99,19 +99,19 @@ export const TOOL_PAGES_A = {
     h1: 'Robux Before Tax Calculator',
     mode: 'before',
     start: 1000,
-    quickAnswer: `“Robux before tax” is the gross sticker price a player pays at checkout. At Roblox's ${pct}% marketplace fee, a 1,000 Robux before-tax price leaves you ${keep(1000)} Robux while ${1000 - keep(1000)} Robux goes to the platform.`,
+    quickAnswer: `“Robux before tax” is the listed price before applying this calculator's standard ${pct}% Marketplace Fee model for a pass or Developer Product you own. A 1,000 Robux price estimates to ${keep(1000)} Robux for the creator under that model.`,
     sections: [
       {
         h2: 'Understanding gross (before-tax) vs. net (after-tax) Robux',
         p: [
-          `When you set a price on a Roblox gamepass or developer product, the number displayed to players in your shop is the before-tax price. That gross figure is what leaves the buyer's account, whereas your creator dashboard ultimately credits you with ${100 - pct}% of that amount.`,
-          `Looking at before-tax prices in isolation is one of the fastest ways to miscalculate your game's revenue. If your experience generates 50,000 Robux in gross sales over a weekend, your actual earned balance is 35,000 Robux—a 15,000 Robux difference that directly impacts your ability to fund updates or hit DevEx minimums.`
+          `For a pass or developer product you own, this calculator treats the listed amount as the before-fee price and estimates a 70% creator share. Affiliate sales and other item types may use different splits, so confirm the transaction type before applying this model.`,
+          `For example, 50,000 Robux in eligible gross sales would produce a 35,000 Robux share under the standard 70% model, before any other adjustments. Use Earned Robux records—not a gross sales total—when checking DevEx progress.`
         ],
         subs: [
           {
             h3: 'Why the 30% marketplace fee exists',
             p: [
-              `Roblox's ${pct}% fee covers platform hosting, payment processing, fraud protection, server infrastructure, and developer tools. While players often call it a "tax," it is a platform revenue share documented in Roblox's creator monetization terms for passes and developer products.`
+              `For your own passes and developer products, Roblox documents a 30% Marketplace Fee, so the creator receives 70% of Robux spent. This is a platform revenue share, not a government tax. Affiliate sales and other item types can have different splits.`
             ]
           },
           {
@@ -125,11 +125,11 @@ export const TOOL_PAGES_A = {
       {
         h2: 'How to calculate your payout from a before-tax price',
         p: [
-          `Calculating what you keep from any before-tax price takes a single step: multiply the sticker price by ${(1 - fee).toFixed(2)} and drop any remainder. Follow these steps to audit your store prices:`
+          `For the standard creator-owned pass and developer product case, this calculator estimates your share by multiplying the listed price by ${(1 - fee).toFixed(2)}. It models any fractional result by dropping the remainder; Roblox's transaction record is authoritative.`
         ],
         ol: [
           `Type your item's sticker price into the Sale price in Robux box above.`,
-          `Review the instant net payout and the exact Robux deducted by Roblox.`,
+          `Review the estimated creator share and compare it with the amount recorded by Roblox.`,
           `Check the DevEx dollar estimate underneath to see what that single sale contributes toward a real-money payout.`,
           `If you have an entire catalog of items, open the Bulk list tab and paste every before-tax price on its own line to calculate your combined net yield.`,
           `Need to work backwards from a net goal instead? Click the "Robux after tax" toggle at the top of the calculator.`
@@ -138,8 +138,8 @@ export const TOOL_PAGES_A = {
       {
         h2: 'Auditing multiple before-tax prices in bulk',
         p: [
-          `Many creators price an entire shop—say, five gamepasses at 49, 99, 249, 499, and 999 Robux—and estimate their total by taking 70% of the sum. Because each individual purchase rounds down to a whole Robux, auditing items one by one is more accurate than multiplying the combined total.`,
-          `In the Bulk list tab, pasting 49, 99, 249, 499, and 999 calculates each item separately (${keep(49)}, ${keep(99)}, ${keep(249)}, ${keep(499)}, and ${keep(999)}), giving you the true per-sale payout rather than an optimistic average.`
+              `For a shop with prices such as 49, 99, 249, 499, and 999 Robux, this calculator models the creator share for each listed price separately. That differs from applying 70% once to the combined total if the model rounds each item down.`,
+              `The Bulk list shows those modeled amounts (${keep(49)}, ${keep(99)}, ${keep(249)}, ${keep(499)}, and ${keep(999)}). Treat them as estimates and compare them with Roblox's transaction records.`
         ]
       },
       {
@@ -159,8 +159,8 @@ export const TOOL_PAGES_A = {
           `Keep these practical guidelines in mind when setting sticker prices across your experience:`
         ],
         ul: [
-          `Benchmark against player value: Price your pass around what players feel is fair before tax, then verify that the 70% net payout still meets your studio's revenue goals.`,
-          `Watch odd-number rounding: Prices ending in 9 (like 99 or 199) give up an extra fraction of a Robux on every sale compared to clean multiples of 10.`,
+          `Benchmark against player value: Price your own pass around what players feel is fair, then use the 70% share as a planning estimate for your net proceeds.`,
+          `Watch the calculator's rounding assumption: Prices ending in 9 can produce fractional results under the 70% model; compare estimates with transaction records.`,
           `Pair with currency tools: Once you know your net Robux from a before-tax price, check our Robux to USD or EUR calculators to translate earnings into real-world budgets.`
         ]
       }
@@ -169,12 +169,12 @@ export const TOOL_PAGES_A = {
     tableMode: 'keep',
     tableRows: [50, 100, 250, 500, 1000, 2500, 5000, 10000],
     faq: [
-      ['What does Robux before tax mean?', 'It is the full sticker price a player pays at checkout before Roblox deducts its 30% marketplace fee on gamepasses and developer products.'],
+      ['What does Robux before tax mean?', 'It is the listed price before applying this calculator’s standard 30% Marketplace Fee model for your own passes and developer products. Other sale types can have different splits.'],
       ['How much do I keep from 500 Robux before tax?', `From a 500 Robux sale before tax, you keep ${keep(500)} Robux and Roblox retains ${500 - keep(500)} Robux.`],
-      ['How much is 2,000 Robux before tax after the 30% fee?', `Selling an item for 2,000 Robux before tax leaves you with ${keep(2000).toLocaleString('en-US')} Robux after the 30% fee.`],
+      ['How much is 2,000 Robux before tax after the 30% fee?', `For your own pass or Developer Product, this calculator estimates ${keep(2000).toLocaleString('en-US')} Robux from a listed price of 2,000 Robux. Its rounding is a model assumption; check your transaction record for the actual credited amount.`],
       ['How do I find the before-tax price for a target payout?', 'Switch the calculator above to "Robux after tax" mode or open our Robux After Tax Calculator to enter your target net amount.'],
       ['Does Roblox apply the same fee to every item?', 'No. Passes and developer products use the 30% fee, while Marketplace avatar items and UGC accessories can have different creator revenue splits.'],
-      ['Why does 99 Robux only give 69 instead of 70?', 'Because 99 × 0.70 = 69.3, and Roblox rounds payouts down to whole Robux, leaving you 69 Robux.']
+      ['Why does this estimate show 69 from 99 Robux?', 'This calculator models 99 × 0.70 as 69.3 and rounds the estimate down to 69. Check Roblox’s transaction record for the amount actually credited.']
     ]
   }
 };

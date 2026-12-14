@@ -13,13 +13,13 @@ export const TOOL_PAGES_B = {
     h1: 'Roblox Game Pass Tax Calculator',
     mode: 'after',
     start: 500,
-    quickAnswer: `Roblox deducts a ${pct}% marketplace fee on every Game Pass sale, leaving you ${100 - pct}%. To keep 500 Robux from a Game Pass, price it at ${need(500)} Robux; if you set the Game Pass price to 500 Robux, you keep ${keep(500)} Robux.`,
+    quickAnswer: `For a pass you own, the standard ${pct}% Marketplace Fee model leaves a ${100 - pct}% creator share. To target 500 Robux, this calculator estimates a price of ${need(500)} Robux; a listed price of 500 gives an estimated ${keep(500)} Robux before any other adjustments.`,
     sections: [
       {
         h2: 'How Roblox Game Pass tax works',
         p: [
           `Game Passes are permanent, one-time purchases that unlock VIP access, extra inventory slots, 2x multipliers, or cosmetic perks in your experience. Because a player only buys a Game Pass once, pricing it right from day one has an outsized effect on your lifetime revenue.`,
-          `Every time a player buys your Game Pass, Roblox takes ${pct}% as a marketplace fee and credits ${100 - pct}% to your creator or group balance. Whether you sell your pass on the experience store page or prompt it inside your game UI, the ${pct}% deduction is identical.`
+          `For a pass you own, Roblox describes a 30% Marketplace Fee and a 70% creator share. This calculator uses that standard share for its estimate; affiliate sales and other transaction types can use different splits.`
         ],
         subs: [
           {
@@ -39,7 +39,7 @@ export const TOOL_PAGES_B = {
       {
         h2: 'Building a balanced Game Pass price ladder',
         p: [
-          `Successful Roblox experiences rarely rely on a single Game Pass. Instead, they offer a clear progression of 3 to 5 passes that fit different player budgets:`
+          `If your experience offers several passes, distinct price tiers can help players compare the benefits and costs. The examples below are planning ranges, not Roblox requirements:`
         ],
         ul: [
           `Entry / Starter Pass (49–99 Robux): Low-friction impulse buy that nets ${keep(49)}–${keep(99)} Robux and turns free players into paying supporters.`,
@@ -56,9 +56,16 @@ export const TOOL_PAGES_B = {
         ]
       },
       {
-        h2: 'Pending Robux and group-owned Game Passes',
+        h2: 'Pending Robux and group-owned passes',
         p: [
-          `After a player purchases your Game Pass, the ${100 - pct}% payout does not become spendable immediately. Roblox holds the earned Robux in a pending state for several days as part of standard transaction verification. If your Game Pass belongs to a Roblox Group, the net Robux go into Group Funds, from which you can distribute payouts to team members without paying the 30% fee a second time.`
+          `Roblox says pass proceeds can appear as pending before they are available; the hold period varies by transaction, so check your transaction history for the current status. Group payouts distribute existing group funds and are separate from the purchase fee. Roblox counts group payouts toward DevEx when the underlying funds are bona fide earnings.`
+        ]
+      },
+      {
+        h2: 'Regional pricing and the amount to enter',
+        p: [
+          `Roblox Managed Pricing can show different prices for a pass based on a player's economic location. This calculator does not determine a player's regional price: enter the actual price shown for that transaction to estimate the creator share. Roblox's regional pricing documentation says adjusted prices do not exceed the default price and may be up to 70% lower.`,
+          `If you show prices in a custom in-game interface, Roblox recommends retrieving current product information so the displayed price matches the purchase prompt. See the official <a href="https://create.roblox.com/docs/production/monetization/regional-pricing" rel="noopener" target="_blank">Regional Pricing documentation</a>.`
         ]
       },
       {
@@ -76,11 +83,11 @@ export const TOOL_PAGES_B = {
     tableMode: 'keep',
     tableRows: [49, 99, 149, 249, 299, 499, 999, 1999],
     faq: [
-      ['How much tax does Roblox take on a Game Pass?', `Roblox takes ${pct}% of every Game Pass sale, so creators receive ${100 - pct}% of the Robux spent.`],
-      ['What price should I set on a Game Pass to get 500 Robux?', `Set the Game Pass price to ${need(500)} Robux. After the 30% fee, you will keep exactly 500 Robux.`],
-      ['Should I price a Game Pass at 99 or 100 Robux?', `At 99 Robux you keep ${keep(99)} Robux; at 100 Robux you keep ${keep(100)} Robux. Both pay the same 30% fee, though 99 loses a small fraction to floor rounding.`],
-      ['How long does Game Pass Robux take to arrive?', 'Robux from Game Pass sales enter pending status first before moving to your available balance after Roblox’s standard holding period.'],
-      ['Do group Game Passes also have a 30% tax?', 'Yes. Whether a Game Pass is owned by an individual account or a group, Roblox deducts the 30% marketplace fee at purchase.'],
+      ['What fee does this calculator use for a Game Pass?', `For a pass you own, this calculator uses the standard ${pct}% Marketplace Fee model, leaving a ${100 - pct}% creator share. Affiliate and other sale types can use different splits.`],
+      ['What price should I set on a Game Pass to target 500 Robux?', `Under this calculator's model, a price of ${need(500)} Robux estimates to 500 Robux after the standard 30% share. The rounding is an estimate; check your transaction record for the credited amount.`],
+      ['Should I price a Game Pass at 99 or 100 Robux?', `Under this calculator's model, 99 Robux estimates to ${keep(99)} and 100 Robux to ${keep(100)} after the 30% share. Fractional rounding is an assumption; compare with your transaction records.`],
+      ['How long do Game Pass proceeds stay pending?', 'Roblox says pass-sale Robux can be pending before they become available. The hold period varies by transaction; check My Transactions for the current status.'],
+      ['Does the calculator account for regional prices?', 'No. Managed Pricing can show a different price by a player’s economic location. Enter the price shown for that transaction; see Roblox’s Regional Pricing documentation for details.'],
       ['Can I change the fee % for special scenarios?', 'Yes. Open the Settings tab in the calculator to test any custom fee percentage from 0% to 99%.']
     ]
   },
@@ -92,39 +99,39 @@ export const TOOL_PAGES_B = {
     h1: 'Roblox Developer Product Calculator',
     mode: 'before',
     start: 100,
-    quickAnswer: `Developer Products are repeatable in-game purchases (coins, skips, boosts, revives) subject to Roblox's ${pct}% marketplace fee. A 100 Robux Developer Product pays you ${keep(100)} Robux per purchase.`,
+    quickAnswer: `Developer Products are repeatable in-game purchases. For a Developer Product you own, this calculator uses Roblox's standard ${pct}% Marketplace Fee model; a listed price of 100 Robux estimates to ${keep(100)} Robux for the creator.`,
     sections: [
       {
         h2: 'How Developer Product payouts work',
         p: [
           `Unlike Game Passes, which a player can only buy once, Developer Products can be purchased an unlimited number of times inside your experience. Common examples include in-game currency packs, stage skips, server-wide luck boosts, extra lives, and loot crates.`,
-          `Each time a player completes a Developer Product prompt via MarketplaceService, Roblox deducts ${pct}% and credits ${100 - pct}% to the experience owner (either your personal account or your Roblox Group). Because players can buy Dev Products repeatedly during a single play session, small pricing inefficiencies compound rapidly at scale.`
+          `For Developer Products you own, Roblox's standard model returns 70% of Robux spent to the creator after the 30% Marketplace Fee. This calculator estimates that share for a listed price; other transaction types can use different splits.`
         ],
         subs: [
           {
             h3: 'Why per-purchase rounding matters for Dev Products',
             p: [
-              `Every Developer Product purchase is taxed and rounded down individually to a whole Robux. Suppose you price a revive product at 99 Robux. Each purchase nets ${keep(99)} Robux (since 99 × 0.70 = 69.3). Across 100 purchases, you earn ${keep(99) * 100} Robux instead of ${Math.round(9900 * (1 - fee))} Robux—a 30 Robux gap from rounding alone. Across 10,000 purchases, that gap grows to 3,000 Robux.`
+              `This calculator rounds its 70% estimate down for each listed price. For a 99 Robux product, it estimates ${keep(99)} Robux per purchase. If you multiply 100 such modeled purchases, the estimate is ${keep(99) * 100}; applying 70% once to the combined 9,900 Robux gives ${Math.floor(9900 * (1 - fee))}. Treat this per-purchase rounding as a calculator assumption and compare with Roblox transaction records.`
             ]
           },
           {
-            h3: 'Avoiding fractional waste on low-cost consumables',
+            h3: 'Comparing low-cost product prices',
             p: [
-              `Low-priced Dev Products (between 5 and 50 Robux) are especially sensitive to floor rounding. For instance, pricing an item at 12 Robux gives 12 × 0.70 = 8.4 → 8 Robux (you keep 66.7%), whereas 10 Robux gives exactly 7 Robux (a clean 70%). Multiples of 10 always divide cleanly by 0.70 with zero rounding loss.`
+              `At lower prices, even small differences between listed prices can change the estimated amount. Under this calculator's model, 12 Robux gives 8.4 before rounding and 8 after rounding down, while 10 Robux gives 7. Check actual transaction records before treating the rounding difference as Roblox policy.`
             ]
           }
         ]
       },
       {
-        h2: 'Structuring profitable Developer Product tiers',
+        h2: 'Organizing Developer Product price tiers',
         p: [
-          `Most top-grossing Roblox experiences organize their consumable shop into clear tiers that reward larger purchases without undercutting their own margins:`
+          `If your experience offers several repeat-purchase products, grouping them by the amount or gameplay effect can make comparisons clearer. These are examples rather than recommended universal price points:`
         ],
         ul: [
           `Micro-consumables (10–30 Robux): Instant revives, stage skips, or small boosts that keep players in the gameplay loop and net ${keep(10)}–${keep(30)} Robux.`,
           `Starter currency packs (50–100 Robux): Accessible entry bundles netting ${keep(50)}–${keep(100)} Robux per purchase.`,
-          `Mid-tier value packs (250–500 Robux): Usually include 10%–15% bonus in-game coins to encourage upgrades while netting ${keep(250)}–${keep(500)} Robux.`,
-          `Whale / Mega packs (1,000–5,000 Robux): High-impact bundles or server-wide events that net ${keep(1000).toLocaleString('en-US')}–${keep(5000).toLocaleString('en-US')} Robux per transaction.`
+          `Mid-priced products (250–500 Robux): compare the listed price with the amount of in-game currency or other benefit provided; the calculator estimates ${keep(250)}–${keep(500)} Robux for these prices.`,
+          `Higher-priced products (1,000–5,000 Robux): show the benefit clearly and check whether its value fits your experience; the calculator estimates ${keep(1000).toLocaleString('en-US')}–${keep(5000).toLocaleString('en-US')} Robux for these prices.`
         ]
       },
       {
@@ -138,13 +145,13 @@ export const TOOL_PAGES_B = {
         h2: 'Developer Products and DevEx eligibility',
         p: [
           `Earned Robux from legitimate Developer Product purchases count toward Roblox's Developer Exchange (DevEx) requirements once they clear pending status. Using the DevEx estimate line directly beneath the result box—or chaining your net total into our Robux to USD calculator—lets you forecast real-world studio revenue from your daily Dev Product volume.`,
-          `Because Developer Products often make up the majority of recurring revenue in simulator, tycoon, and obby experiences, tracking your 70% net yield per product tier helps you set realistic monthly payout goals. Always verify that your Roblox account meets the minimum 30,000 Earned Robux threshold and current DevEx terms before submitting a cash-out request.`
+          `Eligible Developer Product earnings can count toward DevEx. The program requires at least 30,000 Earned Robux, but Roblox reviews each request and determines which Robux qualify. Check the official <a href="https://create.roblox.com/docs/production/monetization/developer-exchange" rel="noopener" target="_blank">DevEx requirements</a> before planning a cash-out.`
         ]
       },
       {
         h2: 'Best practices for Developer Product pricing',
         ol: [
-          `Use multiples of 10 (10, 20, 50, 100, 250, 500, 1,000) whenever possible to eliminate floor-rounding waste.`,
+          `If the listed price is a multiple of 10, multiplying it by 0.70 produces a whole number mathematically. This may make estimates easier to compare, but does not establish Roblox's transaction rounding rule.`,
           `Audit your entire consumable catalog in the Bulk list tab before launching an update.`,
           `Keep your ProcessReceipt callback reliable on the server so every taxed purchase grants its reward cleanly.`,
           `Track net Earned Robux rather than gross sales when calculating ad ROI and DevEx targets.`
@@ -155,12 +162,12 @@ export const TOOL_PAGES_B = {
     tableMode: 'keep',
     tableRows: [10, 25, 50, 99, 100, 250, 500, 1000, 2500, 5000],
     faq: [
-      ['What is the Roblox fee on Developer Products?', `Roblox applies a ${pct}% marketplace fee to Developer Products, leaving the creator ${100 - pct}% per purchase.`],
-      ['What is the difference between a Game Pass and a Developer Product?', 'A Game Pass can only be bought once per account, while a Developer Product can be purchased repeatedly inside an experience. Both currently share the 30% marketplace fee.'],
-      ['Which Developer Product prices lose zero Robux to rounding?', 'Any price that is a multiple of 10 (such as 10, 20, 50, 100, 250, or 1,000) multiplies by 0.70 cleanly with zero fractional rounding loss.'],
-      ['How do I calculate total earnings from multiple Dev Products?', 'Open the Bulk list tab in the calculator and enter each product price on a new line to get the per-item rounded total.'],
-      ['Do Developer Product earnings count toward DevEx?', 'Yes. Earned Robux from eligible Developer Product sales qualify for DevEx once you meet Roblox’s DevEx eligibility requirements.'],
-      ['Are Developer Product payouts instant?', 'Like Game Passes, Robux earned from Developer Products go through a short pending period before becoming available in your balance.']
+      ['What fee does this calculator use for Developer Products?', `For a Developer Product you own, this calculator uses the standard ${pct}% Marketplace Fee model, leaving an estimated ${100 - pct}% creator share. Other transaction types can use different splits.`],
+      ['What is the difference between a Game Pass and a Developer Product?', 'A pass grants a one-time purchase benefit, while a Developer Product can be purchased more than once. The standard creator-share model for this calculator is 70% for your own pass or Developer Product sales.'],
+      [`Does the calculator's rounding match Roblox exactly?`, 'The calculator models a fractional 70% share by rounding down to a whole Robux. This is an estimate; use your Roblox transaction records to confirm the amount credited.'],
+      ['How do I estimate totals from multiple Dev Products?', 'Open the Bulk list and enter each listed price on a new line. It totals the calculator’s estimated creator share for those prices.'],
+      ['Can Developer Product earnings count toward DevEx?', 'Eligible earnings can count as Earned Robux. Roblox reviews each DevEx request and determines whether the Robux qualify; see its current requirements.'],
+      ['Can Developer Product proceeds be pending?', 'Roblox can show earned sale proceeds as pending before they become available. Check My Transactions for the status; the hold period varies by transaction.']
     ]
   }
 };

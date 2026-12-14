@@ -1,4 +1,6 @@
-export const SITE = 'https://robuxtaxcalculator.online';
+export const SITE = (import.meta.env.SITE || 'https://robux-tax-calculator.vercel.app').replace(/\/+$/, '');
+export const PRODUCTION_SITE = 'https://robuxtaxcalculator.online';
+export const IS_PRODUCTION_SITE = SITE === PRODUCTION_SITE;
 export const SITE_NAME = 'Robux Tax Calculator';
 
 export const LANGUAGES = [

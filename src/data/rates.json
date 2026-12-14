@@ -1,6 +1,6 @@
 {
-  "verifiedAt": "2026-11-08",
-  "_note": "Checked 2026-11-08 against create.roblox.com docs: 30% fee on passes and developer products; standard DevEx 0.0038; U.S. 18+ rate 0.0054 effective 2026-06-08; legacy 0.0035 for older balances.",
+  "verifiedAt": "2026-12-14",
+  "_note": "Checked 2026-12-14 against Roblox Creator Hub documentation: standard DevEx 0.0038; U.S. 18+ rate 0.0054 effective 2026-06-08; legacy 0.0035 for older balances. The standard 30% Marketplace Fee is scoped to passes and developer products the creator owns; other sale types can differ.",
   "marketplaceFee": 0.3,
   "devexUsdPerRobux": 0.0038,
   "currencies": {

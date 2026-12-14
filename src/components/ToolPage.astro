@@ -20,6 +20,12 @@ const related = [
   ['/robux-tax-chart', 'Robux Tax Chart'],
   ['/robux-to-usd-calculator', 'Robux to USD (DevEx)']
 ].filter(([href]) => href !== page.path);
+const relevantGuides = {
+  '/robux-after-tax': [['/blog/how-to-price-a-gamepass', 'Worked Game Pass pricing examples'], ['/blog/robux-earnings-mistakes', 'Avoid earnings estimate mistakes']],
+  '/robux-before-tax': [['/blog/how-to-price-a-gamepass', 'Price from a target take-home amount'], ['/blog/robux-earnings-mistakes', 'Check a Robux earnings estimate']],
+  '/gamepass-tax-calculator': [['/blog/how-to-price-a-gamepass', 'Game Pass pricing guide'], ['/blog/how-long-does-roblox-hold-pending-robux', 'Pending Robux guide']],
+  '/developer-product-calculator': [['/blog/robux-earnings-mistakes', 'Avoid earnings estimate mistakes'], ['/blog/how-long-does-roblox-hold-pending-robux', 'Pending Robux guide']]
+}[page.path] || [];
 
 const schema = [
   {
@@ -90,5 +96,5 @@ const schema = [
 </div>
 <Faq items={page.faq} />
 <h2>Related Robux calculators</h2>
-<div class="links">{related.map(([href, label]) => <a href={href}>{label}</a>)}</div>
+<div class="links">{related.map(([href, label]) => <a href={href}>{label}</a>)}{relevantGuides.map(([href, label]) => <a href={href}>{label}</a>)}</div>
 </Layout>

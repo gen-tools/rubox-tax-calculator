@@ -49,4 +49,6 @@ const others = Object.keys(rates.currencies).filter((k) => k !== cur);
 <Faq items={faq} />
 <h2>More Robux calculators</h2>
 <div class="links"><a href="/">Robux Tax Calculator</a>{others.map((k) => <a href={`/robux-to-${k.toLowerCase()}-calculator`}>Robux to {k}</a>)}<a href="/guides/what-is-robux-tax">Robux tax guide</a><a href="/blog/robux-to-real-money">Robux to real money</a></div>
+<h2>DevEx rates and eligibility</h2>
+<p>This calculator estimates value from Earned Robux; it does not determine whether an account or balance qualifies for a cash-out. Read the <a href="/rates">current DevEx rates</a>, <a href="/blog/roblox-devex-requirements">eligibility and cash-out guide</a>, or <a href="/blog/devex-calculator-guide">DevEx calculator guide</a> for the details.</p>
 </Layout>

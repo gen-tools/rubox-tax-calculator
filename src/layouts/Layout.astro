@@ -1,8 +1,8 @@
 ---
 import Analytics from '@vercel/analytics/astro';
 import FooterCharacter from '../components/FooterCharacter.astro';
-import { SITE, SITE_NAME, LANGUAGES } from '../data/site.js';
-const { title, description, path = '/', schema = [], noindex = true, progress = false, lang = 'en', ogLocale = 'en_US', alternates = null } = Astro.props;
+import { SITE, SITE_NAME, LANGUAGES, IS_PRODUCTION_SITE } from '../data/site.js';
+const { title, description, path = '/', schema = [], noindex = !IS_PRODUCTION_SITE, progress = false, lang = 'en', ogLocale = 'en_US', alternates = null } = Astro.props;
 const site = SITE, name = SITE_NAME, url = site + path;
 const currentLang = LANGUAGES.find((l) => l.code === lang) || LANGUAGES[0];
 const taxToolPaths = ['/robux-after-tax', '/robux-before-tax', '/gamepass-tax-calculator', '/developer-product-calculator', '/robux-tax-chart'];
@@ -17,7 +17,7 @@ const base = [
   { '@type': 'Organization', '@id': site + '/#org', name, url: site + '/', logo: { '@type': 'ImageObject', url: site + '/logo-blue.png' } } ] },
  ...(segs.length ? [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map(([n, p], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: site + p })) }] : [])
 ];
-const hreflangs = alternates || [{ lang: 'en', href: url }, { lang: 'x-default', href: url }];
+const hreflangs = alternates || (lang === 'en' ? [{ lang: 'en', href: url }, { lang: 'x-default', href: url }] : [{ lang, href: url }]);
 ---
 <!doctype html>
 <html lang={lang}><head>

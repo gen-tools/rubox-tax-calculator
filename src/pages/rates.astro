@@ -8,13 +8,13 @@ const up = Math.round((us / std - 1) * 100), d = (n) => '$' + (n).toLocaleString
 const faq = [
  ['What is the new Roblox DevEx rate?', `Roblox lists a U.S. 18+ rate of ${us} for certain Earned Robux, in addition to the standard ${std}.`],
  ['When did the U.S. 18+ DevEx rate start?', 'June 8, 2026, according to Roblox\'s documentation.'],
- ['Does every game qualify for the higher rate?', 'No. Games need qualifying player characters, such as R15-only avatars or eligible custom characters, and Roblox runs ongoing compliance checks.'],
+ ['Does every game qualify for the higher rate?', 'No. Eligible earnings must come from qualifying purchases, and the game must meet Roblox’s player-character criteria throughout active playtime. Roblox runs ongoing compliance checks.'],
  ['Which purchases count toward the higher rate?', 'Earned Robux from developer products, passes, subscriptions and private servers bought by U.S. players who verified they are at least 18.'],
  ['Can I see how much of my balance uses each rate?', 'Roblox says you can view the split between the U.S. 18+ rate and the standard rate when you cash or pay out Earned Robux.']
 ];
 const schema = [{'@context':'https://schema.org','@type':'WebPage',name:'Roblox DevEx Rates and Changelog',url:SITE+'/rates',dateModified:rates.verifiedAt},{'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}];
 ---
-<Layout title="Roblox DevEx Rates (2026): Current Rates and Changelog" description={`Current Roblox DevEx rates, including the U.S. 18+ rate of ${us} that took effect June 8, 2026, with a dated changelog and an eligibility summary.`} path="/rates" schema={schema}>
+<Layout title="Roblox DevEx Rates: Current Rates and Changelog" description={`Current Roblox DevEx rates, including the U.S. 18+ rate of ${us} that took effect June 8, 2026, with a dated changelog and an eligibility summary.`} path="/rates" schema={schema}>
 <h1>Roblox DevEx Rates and Changelog</h1>
 <p><strong>Quick answer:</strong> the standard DevEx rate is {std} dollars per Earned Robux. Since June 8, 2026, Roblox also lists a higher U.S. 18+ rate of {us} for certain Earned Robux, and older balances use the legacy {old} rate first.</p>
 <h2>Current DevEx rates</h2>

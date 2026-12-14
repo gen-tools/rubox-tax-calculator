@@ -3,7 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import Faq from '../../components/Faq.astro';
 import { guide as faq } from '../../data/faqs.js';
 import { SITE } from '../../data/site.js';
-const schema = [{'@context':'https://schema.org','@type':'Article',publisher:{'@id':SITE+'/#org'},headline:'What Is the Robux Tax?',datePublished:'2026-11-07',dateModified:'2026-11-07'}];
+const schema = [{'@context':'https://schema.org','@type':'Article',publisher:{'@id':SITE+'/#org'},headline:'What Is the Robux Tax?',datePublished:'2026-11-07',dateModified:'2026-12-14'}];
 schema.push({'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
 ---
 <Layout title="What Is the Robux Tax? A Plain-English Guide" description="What people mean by the Robux tax, how it changes what you keep, and how to price items around it." path="/guides/what-is-robux-tax" schema={schema} progress={true}>
@@ -13,12 +13,15 @@ schema.push({'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.ma
   <div class="art-meta"><span class="blog-tag">Explainer</span><span>2 min read</span></div>
 </header>
 <article class="art-body">
-<p>The "Robux tax" is the community's name for the share Roblox keeps when a creator sells something. It is not a government tax. It is a platform fee, and it changes how much of each sale you actually receive.</p>
-<h2>Why it matters for pricing</h2>
-<p>If you want to keep a specific amount, you have to charge more than that amount. Work backwards from your target with the <a href="/">Robux Tax Calculator</a> instead of guessing.</p>
+<p>The "Robux tax" is a community term for the platform fee taken from some creator transactions. It is not a government tax. The share depends on what is sold and how it is sold, so one percentage should not be applied to every Roblox transaction.</p>
+<h2>The standard fee on passes and developer products</h2>
+<p>For a pass you own or a developer product, Roblox documents a 30% Marketplace Fee, leaving a 70% creator share. For example, 1,000 Robux spent produces a 700 Robux share before considering other adjustments. The calculator uses this standard case as its baseline. Affiliate sales and avatar Marketplace items can have different splits; avatar item commissions also vary by item and sale context.</p>
+<p>Regional pricing can change the amount a player sees and pays for an eligible in-game item. Use the price actually charged when estimating a specific transaction; the calculator does not choose a player's regional price.</p>
+<h2>Estimate the amount you keep</h2>
+<p>Enter the listed price in the <a href="/robux-before-tax">Robux before tax calculator</a> to estimate the creator share, or use <a href="/robux-after-tax">Robux after tax</a> to work back from a target. The tool models fractional results by rounding down; treat that rounding as an estimate and check the transaction record for the amount actually credited.</p>
 <h2>From Robux to real money</h2>
-<p>Robux you keep can later be turned into cash through DevEx, which has its own rate. Try the <a href="/robux-to-usd-calculator">Robux to USD calculator</a>, or see your estimate in <a href="/robux-to-eur-calculator">euros</a> or <a href="/robux-to-gbp-calculator">pounds</a>.</p>
-<p class="small">Fees and rates change. Always confirm on Roblox's <a href="https://create.roblox.com/docs" rel="noopener" target="_blank">official creator docs</a>.</p>
+<p>DevEx is a separate step: only eligible Earned Robux can be exchanged, and the rate depends on the balance and eligibility. Start with the <a href="/robux-to-usd-calculator">Robux to USD calculator</a> or read the <a href="/rates">current DevEx rates</a>.</p>
+<p class="small">Confirm current transaction splits and eligibility in Roblox's <a href="https://create.roblox.com/docs/get-started/monetization" rel="noopener" target="_blank">monetization documentation</a> and <a href="https://create.roblox.com/docs/marketplace/marketplace-fees-and-commissions" rel="noopener" target="_blank">Marketplace fees and commissions</a>.</p>
 </article>
 <div class="card cta-card">
   <div><h3>Calculate your exact price</h3><p>Switch between before-tax and after-tax modes in one tap.</p></div>

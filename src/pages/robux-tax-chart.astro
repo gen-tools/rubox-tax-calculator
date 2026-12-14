@@ -13,7 +13,7 @@ const faq = [
  ['How much is 1,000 Robux after tax?', `At the ${pct}% fee on passes and developer products, a 1,000 Robux sale leaves you ${nf(keep(1000))} Robux.`],
  ['How much is 100 Robux after tax?', `A 100 Robux sale leaves you ${keep(100)} Robux.`],
  ['What price do I set to keep 100 Robux?', `Set the price to ${need(100)}, which leaves exactly ${keep(need(100))}.`],
- ['Why is my take not exactly 70%?', 'Roblox deals in whole Robux, and this chart rounds each sale down, so odd prices lose a fraction.'],
+ ['Why does the chart sometimes show less than 70%?', 'This chart models fractional creator shares by rounding down to whole Robux. Roblox does not document this rounding assumption for every transaction, so check your transaction record for the amount actually credited.'],
  ['Does this chart work for avatar items?', 'No, Marketplace avatar items use different splits, so check the fee table in the creator docs.']
 ];
 const schema = [{'@context':'https://schema.org','@type':'WebPage',name:'Robux Tax Chart',url:SITE+'/robux-tax-chart',dateModified:rates.verifiedAt},{'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}];
