@@ -49,10 +49,10 @@ const urls = [...entries.values()].map(({ path, lastmod, alternates }) => {
   const links = alternates.map(({ lang, href }) =>
     `<xhtml:link rel="alternate" hreflang="${escapeXml(lang)}" href="${escapeXml(href)}"/>`
   ).join('');
-  return `<url><loc>${escapeXml(SITE + path)}</loc><lastmod>${lastmod}</lastmod>${links}</url>`;
+  return `  <url>\n    <loc>${escapeXml(SITE + path)}</loc>\n    <lastmod>${lastmod}</lastmod>${links ? `\n    ${links}` : ''}\n  </url>`;
 });
 
-const xml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls.join('')}</urlset>`;
+const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
 
 export const GET = () => new Response(xml, {
   headers: { 'Content-Type': 'application/xml; charset=utf-8' }
